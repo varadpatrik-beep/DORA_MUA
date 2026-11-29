@@ -222,3 +222,64 @@ def db():
     if 'db' not in g:
         g.db = raw_db()
     return g.db
+
+@app.teardown_appcontext
+def close_db(_):
+    con = g.pop('db', None)
+    if con is not None:
+        con.close()
+
+
+init_db()
+
+
+# ----------------------------------------------------------------------------
+# 2) SEGÉDFÜGGVÉNYEK
+# ----------------------------------------------------------------------------
+def now_local():
+    return datetime.now(TZ).replace(tzinfo=None, second=0, microsecond=0)
+
+
+def get_settings():
+    rows = db().execute('SELECT key,value FROM settings').fetchall()
+    s = dict(SETTINGS_DEFAULT)
+    s.update({r['key']: r['value'] for r in rows})
+    return s
+
+
+def hm(text):
+    h, m = text.split(':')
+    return int(h) * 60 + int(m)
+
+
+def fmt_hm(minutes):
+    return '%02d:%02d' % (minutes // 60, minutes % 60)
+
+
+def buffer_for(st, location):
+    return int(st['buffer_house_min'] if location == 'house' else st['buffer_studio_min'])
+
+
+def day_slots(con, st, service, location, day, now=None, ignore_notice=False):
+    """Egy napra a szabad kezdési időpontok listája ('HH:MM')."""
+    wh = con.execute('SELECT * FROM working_hours WHERE weekday=?', (day.weekday(),)).fetchone()
+    if not wh or not wh['active']:
+        return []
+    ds = day.isoformat()
+    blocks = []
+    for o in con.execute('SELECT * FROM time_off WHERE start_date<=? AND end_date>=?', (ds, ds)):
+        if not o['start_time']:
+            return []
+        blocks.append((hm(o['start_time']), hm(o['end_time'])))
+    booked = [
+        (hm(b['start_at'][11:]), hm(b['end_at'][11:]), buffer_for(st, b['location']))
+        for b in con.execute(
+            "SELECT start_at,end_at,location FROM bookings "
+            "WHERE substr(start_at,1,10)=? AND status IN ('pending','confirmed')",
+            (ds,),
+        )
+    ]
+    dur, gap_new = int(service['duration_min']), buffer_for(st, location)
+    step = max(5, int(st['slot_step_min']))
+    out = []
+    t, last = hm(wh['start_time']), hm(wh['end_time']) - dur
