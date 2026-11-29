@@ -77,3 +77,148 @@ def weak_password():
     """Az alapértelmezett vagy túl rövid jelszóra figyelmeztetünk."""
     return ADMIN_PASSWORD == 'valtoztasd-meg-ezt' or len(ADMIN_PASSWORD) < 10
 
+
+# ----------------------------------------------------------------------------
+# ADATBÁZIS (SQLite)
+# ----------------------------------------------------------------------------
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS services (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug          TEXT UNIQUE NOT NULL,
+  name          TEXT NOT NULL,
+  category      TEXT NOT NULL,
+  description   TEXT NOT NULL DEFAULT '',
+  duration_min  INTEGER NOT NULL,
+  duration_text TEXT NOT NULL DEFAULT '',
+  price_ft      INTEGER NOT NULL,
+  active        INTEGER NOT NULL DEFAULT 1,
+  sort          INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS working_hours (
+  weekday    INTEGER PRIMARY KEY,
+  active     INTEGER NOT NULL DEFAULT 1,
+  start_time TEXT NOT NULL,
+  end_time   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS time_off (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  start_date TEXT NOT NULL,
+  end_date   TEXT NOT NULL,
+  start_time TEXT,
+  end_time   TEXT,
+  note       TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS bookings (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  token         TEXT UNIQUE NOT NULL,
+  service_id    INTEGER NOT NULL REFERENCES services(id),
+  start_at      TEXT NOT NULL,
+  end_at        TEXT NOT NULL,
+  location      TEXT NOT NULL,
+  address       TEXT NOT NULL DEFAULT '',
+  name          TEXT NOT NULL,
+  phone         TEXT NOT NULL,
+  email         TEXT NOT NULL DEFAULT '',
+  note          TEXT NOT NULL DEFAULT '',
+  status        TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending','confirmed','cancelled','done','no_show')),
+  price_ft      INTEGER NOT NULL,
+  source        TEXT NOT NULL DEFAULT 'web',
+  consent_at    TEXT,
+  created_at    TEXT NOT NULL,
+  cancelled_at  TEXT,
+  cancel_reason TEXT NOT NULL DEFAULT '',
+  anonymized_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_bookings_start ON bookings(start_at);
+CREATE INDEX IF NOT EXISTS idx_bookings_email ON bookings(email);
+"""
+
+SETTINGS_DEFAULT = {
+    'slot_step_min': '30',
+    'buffer_studio_min': '15',
+    'buffer_house_min': '60',
+    'min_notice_hours': '12',
+    'max_advance_days': '60',
+    'cancel_hours': '24',
+    'auto_confirm_studio': '1',
+    'retention_months': '24',
+    'business_name': 'Dóra Makeup',
+    'studio_address': '3346 Bélapátfalva, Hársas utca 2.',
+    'phone': '+36 20 558 7019',
+    'contact_email': 'varadidora27@gmail.com',
+    'admin_email': 'varadidora27@gmail.com',
+    'site_url': os.environ.get('SITE_URL', 'http://127.0.0.1:5000'),
+}
+
+SERVICES_SEED = [
+    ('mindennapi-smink', 'Mindennapi smink', 'smink',
+     'Természetes, friss bőrkép: arcformázás, szemöldök formázás és szempillaspirál.',
+     60, '45–60 perc', 12000),
+    ('alkalmi-smink', 'Alkalmi smink', 'smink',
+     'Különleges eseményre: matt vagy dewy glam, smokey eye, gyöngyök.',
+     120, '60–120 perc', 14000),
+    ('menyasszonyi-probasmink', 'Menyasszonyi próbasmink', 'smink',
+     'A Nagy Nap megtervezése, bőr-előkészítési tippekkel.',
+     120, '80–120 perc', 18000),
+    ('menyasszonyi-smink', 'Menyasszonyi smink', 'smink',
+     'A nagy napra szánt smink a próbasmink alapján, mini arcmasszázzsal.',
+     120, '80–120 perc', 30000),
+    ('sminktanacsadas-basic', 'Sminktanácsadás – Basic', 'tanacsadas',
+     'A tökéletes alapok a mindennapokra, természetes smink lépésről lépésre.',
+     75, '75 perc', 18000),
+    ('sminktanacsadas-standard', 'Sminktanácsadás – Standard (ajánlott)', 'tanacsadas',
+     'Komplett nappali és alkalmi smink oktatás, a műszempilla felhelyezés alapjaival.',
+     120, '120 perc', 25000),
+    ('sminktanacsadas-premium', 'Sminktanácsadás – Premium', 'tanacsadas',
+     'Teljes körű sminkoktatás: nappali, alkalmi és glam; arc-, szem-, bőr- és színtípus-elemzés.',
+     180, '180 perc', 32000),
+]
+
+HOURS_SEED = [
+    (0, 1, '10:00', '18:00'),
+    (1, 1, '10:00', '18:00'),
+    (2, 1, '10:00', '18:00'),
+    (3, 1, '10:00', '18:00'),
+    (4, 1, '10:00', '18:00'),
+    (5, 1, '09:00', '13:00'),
+    (6, 0, '10:00', '14:00'),
+]
+
+
+def raw_db():
+    con = sqlite3.connect(DB_PATH, timeout=15, isolation_level=None)
+    con.row_factory = sqlite3.Row
+    con.execute('PRAGMA foreign_keys=ON')
+    con.execute('PRAGMA journal_mode=WAL')
+    return con
+
+
+def init_db():
+    con = raw_db()
+    con.executescript(SCHEMA)
+    for k, v in SETTINGS_DEFAULT.items():
+        con.execute('INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)', (k, v))
+    if not con.execute('SELECT 1 FROM services').fetchone():
+        for i, s in enumerate(SERVICES_SEED):
+            con.execute(
+                'INSERT INTO services(slug,name,category,description,duration_min,duration_text,price_ft,sort) '
+                'VALUES (?,?,?,?,?,?,?,?)',
+                (*s, i),
+            )
+    if not con.execute('SELECT 1 FROM working_hours').fetchone():
+        con.executemany(
+            'INSERT INTO working_hours(weekday,active,start_time,end_time) VALUES (?,?,?,?)',
+            HOURS_SEED,
+        )
+    con.close()
+
+
+def db():
+    if 'db' not in g:
+        g.db = raw_db()
+    return g.db
