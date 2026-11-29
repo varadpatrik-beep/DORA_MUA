@@ -1,0 +1,309 @@
+/* ==========================================================
+   Dóra Makeup – stíluslap
+   1) alapok és animációk   2) szakaszok stílusai
+   ========================================================== */
+
+/* ----- Változók -----
+   --accent : a fő rózsás-barna szín (gombok, kiemelések); egy helyen átírható
+   --nav-h  : a felső menü magassága (a legördülő menü és a görgetés ehhez igazodik)
+   --strip-h: a futó sötét sáv magassága (a nyitókép méretezéséhez kell) */
+:root{
+  --accent:#8E5A55;
+  --nav-h:83px;
+  --strip-h:91px;
+}
+
+/* ===== Alapok ===== */
+/* Menüpontra kattintva az oldal simán legörög. A scroll-padding a rögzített menü magassága,
+   hogy a menü ne takarja el a szakasz címét. */
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
+/* Az oldal ne tudjon oldalra csúszni (pl. telefonon a kilógó díszek miatt). A "clip" nem rontja el a rögzített menüt. */
+body{margin:0;overflow-x:clip}
+/* Linkek: öröklik a szövegszínt, nincs aláhúzás; ráhúzva kicsit halványodnak. */
+a{color:inherit;text-decoration:none}
+a:hover{opacity:.8}
+
+/* ===== Animációk ===== */
+/* Megjelenés görgetéskor: lentről felúszik és kinő (a .rv osztályú elemekre kerül, lásd lejjebb). */
+@keyframes rise{from{opacity:0;transform:translateY(56px) scale(.95)}to{opacity:1;transform:none}}
+/* Lebegés: a nyitókép díszkörei fel-le mozognak. */
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -18px}}
+/* Futó sáv: a szöveg balra úszik. A tartalom kétszer szerepel, ezért -50%-nál észrevétlenül kezdődik elölről. */
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Pulzálás: a Notino foglalás gomb körül finom gyűrű nő ki. */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(142,90,85,.45)}50%{box-shadow:0 0 0 14px rgba(142,90,85,0)}}
+/* .fl = lebegő elem, .tick = futó sáv, .pulse = pulzáló gomb */
+.fl{animation:floaty 5s ease-in-out infinite}
+.tick{display:flex;flex-wrap:nowrap;width:max-content;animation:marq 24s linear infinite}
+.pulse{animation:pulse 2.4s ease-out infinite}
+/* Kártyák, csempék, címkék: ráhúzáskor kicsit megnőnek. */
+.tile,.chip,.card{transition:scale .3s ease}
+.tile:hover,.card:hover{scale:1.03}
+.chip:hover{scale:1.08}
+/* .rv = görgetésre megjelenő elem. Csak akkor, ha a böngésző tudja a görgetéses animációt (egyébként a js/script.js tartaléka lép be). */
+@supports (animation-timeline:view()){
+.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+}
+/* Szempillaspirál: az íven mozog (offset-distance), a hozzá tartozó pillák balról jobbra előbukkannak (revealx). */
+@keyframes wandmove{from{offset-distance:0%}to{offset-distance:100%}}
+/* Rúzs-jelző a jobb szélen: a csík nő (lgrow), a rúzs lefelé halad (lride) a görgetés mértékében. */
+@keyframes lgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes lride{from{top:0%}to{top:100%}}
+
+/* ===== Szempilla/rúzs animáció a képernyő szélén ===== */
+/* Alapból rejtve; csak ott jelennek meg, ahol a böngésző tudja a görgetéses animációt. */
+.wand,.lp{display:none}
+@keyframes revealx{from{scale:0 1}to{scale:1 1}}
+.mini{display:none}
+@supports (animation-timeline:scroll()) and (offset-path:path('M0 0 L1 1')){
+.mini{display:block}
+.mini .wand{display:block;offset-path:path('M 49 140 Q 400 -66 751 140');offset-rotate:0deg;animation:wandmove linear both;animation-timeline:scroll(root);animation-iteration-count:6}
+.mini .lr{transform-box:fill-box;transform-origin:0 50%;animation:revealx linear both;animation-timeline:scroll(root);animation-iteration-count:6}
+}
+/* A kis szempilla animáció keskenyebb ablakban eltűnik, hogy ne takarjon tartalmat. */
+@media (max-width:1300px){.mini{display:none!important}}
+@supports (animation-timeline:scroll()){
+.lp{display:block}
+.lp-fill{transform-origin:top;animation:lgrow linear both;animation-timeline:scroll(root)}
+.lp-rider{animation:lride linear both;animation-timeline:scroll(root)}
+}
+/* Telefonon a rúzs-jelző rejtve van. */
+@media (max-width:700px){.lp{display:none!important}}
+/* Ha a készüléken „mozgás csökkentése" van bekapcsolva, az animációk kikapcsolnak. */
+@media (prefers-reduced-motion:reduce){.wand,.lr,.lp-fill,.lp-rider{animation:none!important}}
+
+/* ===== Vissza a tetejére gomb ===== */
+/* „Vissza a tetejére" gomb: 240–480 px görgetés között jelenik meg. */
+@keyframes showtop{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.totop{position:fixed;right:24px;bottom:24px;z-index:60;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;line-height:1;box-shadow:0 6px 20px rgba(26,21,20,.25);transition:transform .25s ease}
+.totop:hover{transform:translateY(-4px);opacity:1}
+@supports (animation-timeline:scroll()){.totop{animation:showtop linear both;animation-timeline:scroll(root);animation-range:240px 480px}}
+/* Mozgáscsökkentés: a többi animáció is kikapcsol. */
+@media (prefers-reduced-motion:reduce){.rv,.fl,.tick,.pulse{animation:none!important}}
+
+/* Tartalék (JS) a régebbi böngészőkhöz: lásd js/script.js */
+.no-view .rv{opacity:0;transform:translateY(48px) scale(.96);transition:opacity .7s ease,transform .7s ease}
+.no-view .rv.in{opacity:1;transform:none}
+.no-scroll .totop{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.no-scroll .totop.show{opacity:1;visibility:visible}
+.no-scroll .lp{display:block}
+.no-scroll .lp-fill{transform:scaleY(var(--p,0))}
+.no-scroll .lp-rider{top:calc(var(--p,0) * 100%)}
+
+
+/* ===== Oldal eleje / háttér ===== */
+/* Minden osztály neve így épül fel: szakasz-elem-sorszám (pl. munkak-div-4 = a Munkáim szakasz 4. típusú <div>-je). */
+/* Az egész oldal alapja: háttérszín, betűtípus (Jost), szövegszín */
+.top-div-1{
+  background:#F3EAE4;
+  color:#1A1514;
+  font-family:'Jost',Arial,sans-serif;
+  font-size:18px;
+  line-height:1.6;
+}
+
+/* ===== Menü ===== */
+/* Asztali nézet. A telefonos (hamburgeres) változat a fájl végén van. */
+/* Felső menüsáv: görgetéskor fent marad (sticky), sötét, kicsit áttetsző háttér */
+.nav-div-1{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:rgba(26,21,20,.95);
+  color:#F3EAE4;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(243,234,228,.12);
+}
+/* A menüsáv belső sora: balra a logó, jobbra a menüpontok (középre igazítva max. 1200 px) */
+.nav-div-2{
+  max-width:1200px;
+  margin:0 auto;
+  padding:14px 32px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  align-items:center;
+  justify-content:space-between;
+}
+/* Logó (link az oldal tetejére) */
+.nav-a-1{
+  position:relative;
+  display:inline-block;
+  line-height:1;
+  padding:2px 6px 0;
+}
+/* Rózsás ecsetvonás a DORA felirat mögött */
+.nav-svg-1{
+  position:absolute;
+  left:34px;
+  top:-8px;
+  width:132px;
+  height:49px;
+  z-index:0;
+  overflow:visible;
+}
+/* „DORA" felirat (Bodoni Moda betű) */
+.nav-span-1{
+  position:relative;
+  z-index:1;
+  display:block;
+  font-family:'Bodoni Moda',Georgia,serif;
+  font-weight:700;
+  font-size:38px;
+  letter-spacing:.015em;
+  color:#F3EAE4;
+}
+/* „MAKEUP" felirat, nagy betűközzel */
+.nav-span-2{
+  position:relative;
+  z-index:1;
+  display:block;
+  text-align:center;
+  font-family:'Bodoni Moda',Georgia,serif;
+  font-weight:400;
+  font-size:11px;
+  letter-spacing:.62em;
+  text-indent:.62em;
+  color:#C99A96;
+  margin-top:3px;
+}
+/* Menüpontok sora (asztali nézet) */
+.nav-div-3{
+  display:flex;
+  flex-wrap:wrap;
+  gap:24px;
+  align-items:center;
+  font-weight:500;
+}
+/* „Időpontfoglalás" gomb a menüben */
+.nav-a-2{
+  background:#DDB9AE;
+  color:#1A1514;
+  padding:12px 24px;
+  border-radius:999px;
+  font-weight:600;
+}
+
+/* ===== Nyitókép (hero) ===== */
+/* Nyitókép: kétoszlopos rács (bal: szöveg, jobb: fotó); keskeny ablakban egymás alá kerül */
+.fooldal-div-1{
+  max-width:1200px;
+  margin:0 auto;
+  padding:32px 32px 48px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:56px;
+  align-items:center;
+}
+/* Kézírásos felirat a főcím fölött */
+.fooldal-div-2{
+  font-family:'Great Vibes',cursive;
+  font-size:44px;
+  line-height:1;
+  color:var(--accent);
+}
+/* Főcím: „Smink és sminktanácsadás" */
+.fooldal-h1-1{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:700;
+  font-size:60px;
+  line-height:1.08;
+  margin:16px 0 24px;
+}
+/* bekezdés – „Online időpontfoglalás néhány kattintáss…" */
+.fooldal-p-1{
+  margin:0 0 32px;
+  max-width:460px;
+  font-size:20px;
+}
+/* A két gomb sora a nyitóképen */
+.fooldal-div-3{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+}
+/* Fő gomb: Foglalj időpontot a Notinón (rózsás háttér) */
+.fooldal-a-1{
+  background:var(--accent);
+  color:#fff;
+  padding:16px 32px;
+  border-radius:999px;
+  font-weight:600;
+}
+/* Másodlagos gomb: Munkáim (csak körvonal) */
+.fooldal-a-2{
+  border:2px solid #1A1514;
+  padding:14px 32px;
+  border-radius:999px;
+  font-weight:600;
+}
+/* A fotó tartója: a díszkörök ehhez képest vannak elhelyezve */
+.fooldal-div-4{
+  position:relative;
+  width:100%;
+  max-width:480px;
+  justify-self:center;
+}
+/* Ívelt keret a fotó körül */
+.fooldal-div-5{
+  border-radius:140px 140px 32px 32px;
+  overflow:hidden;
+  background:#DDB9AE;
+  aspect-ratio:1080/1210;
+}
+/* Dóri fotója: kitölti a keretet, nem torzul */
+.fooldal-img-1{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+/* Nagy lebegő díszkör (bal) */
+.fooldal-div-6{
+  position:absolute;
+  left:-28px;
+  top:16%;
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff7,transparent 45%),#B9857E;
+}
+/* Kis lebegő díszkör (jobb) */
+.fooldal-div-7{
+  animation-delay:-2.5s;
+  position:absolute;
+  right:-22px;
+  bottom:18%;
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff7,transparent 45%),#8E5A55;
+}
+
+/* ===== Futószalag sáv ===== */
+/* Sötét sáv: elrejti, ami kilóg belőle */
+.futoszalag-div-1{
+  background:#1A1514;
+  color:#F3EAE4;
+  margin-top:0;
+  padding:28px 0;
+  overflow:hidden;
+}
+/* A futó szöveg sora (a „tick" animáció mozgatja) */
+.futoszalag-div-2{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:500;
+  font-size:22px;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+/* Futó szöveg: SMINK / SMINKTANÁCSADÁS / ONLINE FOGLALÁS */
+.futoszalag-span-1{
+  padding:0 24px;
+}
+/* Rózsaszín szívecske a szavak között */
+.futoszalag-span-2{
+  color:#DDB9AE;
+}
+
