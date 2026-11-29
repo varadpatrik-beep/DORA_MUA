@@ -283,3 +283,203 @@ def day_slots(con, st, service, location, day, now=None, ignore_notice=False):
     step = max(5, int(st['slot_step_min']))
     out = []
     t, last = hm(wh['start_time']), hm(wh['end_time']) - dur
+    while t <= last:
+        s, e = t, t + dur
+        ok = all(not (s < be and e > bs) for bs, be in blocks)
+        if ok:
+            for bs, be, gap_b in booked:
+                gap = max(gap_new, gap_b)
+                if s < be + gap and e + gap > bs:
+                    ok = False
+                    break
+        if ok and not ignore_notice:
+            start = datetime.combine(day, datetime.min.time()) + timedelta(minutes=s)
+            n = now or now_local()
+            if start < n + timedelta(hours=int(st['min_notice_hours'])):
+                ok = False
+        if ok:
+            out.append(fmt_hm(s))
+        t += step
+    return out
+
+
+# --- levélküldés -----------------------------------------------------------
+def _wrap_html(title, intro_html, rows, action_url=None, action_label=None, footer_html=''):
+    """Dóra Makeup arculatú HTML e-mail sablon."""
+    row_items = []
+    for k, v in rows:
+        row_items.append(
+            '<tr>'
+            f'<td style="padding:10px 14px;color:#5b4a46;font-size:14px;'
+            f'border-bottom:1px solid #e3cec2;width:36%;vertical-align:top;">{_esc(k)}</td>'
+            f'<td style="padding:10px 14px;color:#1a1514;font-size:15px;font-weight:600;'
+            f'border-bottom:1px solid #e3cec2;vertical-align:top;">{_esc(v)}</td>'
+            '</tr>'
+        )
+    rows_html = ''.join(row_items)
+
+    btn_html = ''
+    if action_url and action_label:
+        btn_html = (
+            '<div style="text-align:center;margin:26px 0 12px;">'
+            f'<a href="{_esc(action_url)}" style="display:inline-block;background-color:#8e5a55;'
+            'color:#ffffff;text-decoration:none;padding:13px 28px;border-radius:999px;'
+            f'font-size:15px;font-weight:600;letter-spacing:0.4px;">{_esc(action_label)}</a>'
+            '</div>'
+        )
+
+    return (
+        '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"></head>'
+        '<body style="margin:0;padding:0;background-color:#f3eae4;'
+        'font-family:\'Jost\',\'Helvetica Neue\',Arial,sans-serif;color:#1a1514;">'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
+        'style="background-color:#f3eae4;padding:28px 12px;"><tr><td align="center">'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
+        'style="max-width:560px;background-color:#ffffff;border-radius:24px;overflow:hidden;'
+        'border:1px solid #e3cec2;box-shadow:0 8px 24px rgba(26,21,20,0.08);">'
+        '<tr><td style="background-color:#1a1514;padding:26px 28px;text-align:center;">'
+        '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:28px;'
+        'font-weight:700;color:#f3eae4;letter-spacing:1px;line-height:1.1;">DORA</div>'
+        '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:10px;'
+        'letter-spacing:5px;color:#ddb9ae;margin-top:4px;">MAKEUP</div>'
+        '</td></tr>'
+        '<tr><td style="padding:28px 28px 22px;">'
+        f'<h1 style="margin:0 0 12px;font-family:\'Cinzel\',Georgia,serif;'
+        f'font-size:22px;font-weight:700;color:#1a1514;line-height:1.25;">{_esc(title)}</h1>'
+        f'<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:#1a1514;">{intro_html}</p>'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
+        'style="background-color:#f6eee9;border:1px solid #e3cec2;border-radius:16px;'
+        f'border-collapse:collapse;">{rows_html}</table>'
+        f'{btn_html}{footer_html}'
+        '</td></tr>'
+        '<tr><td style="background-color:#1a1514;padding:16px 24px;text-align:center;'
+        'font-size:13px;color:#ddb9ae;">Dóra Makeup &bull; Smink és sminktanácsadás</td></tr>'
+        '</table></td></tr></table></body></html>'
+    )
+
+
+def send_mail(to, subject, body, html_body=None):
+    """Ha nincs SMTP beállítva, a levél a data/outbox mappába kerül (teszt üzemmód)."""
+    if not to:
+        return
+    msg = EmailMessage()
+    msg['From'] = os.environ.get('MAIL_FROM', 'Dóra Makeup <no-reply@localhost>')
+    msg['To'] = to
+    msg['Subject'] = subject
+    msg.set_content(body)
+    if html_body:
+        msg.add_alternative(html_body, subtype='html')
+
+    def work():
+        host = os.environ.get('SMTP_HOST')
+        if not host:
+            os.makedirs(OUTBOX, exist_ok=True)
+            name = '%d-%s.eml' % (int(time.time() * 1000), secrets.token_hex(2))
+            with open(os.path.join(OUTBOX, name), 'wb') as f:
+                f.write(msg.as_bytes())
+            return
+        try:
+            with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=20) as s:
+                s.starttls()
+                s.login(os.environ.get('SMTP_USER', ''), os.environ.get('SMTP_PASS', ''))
+                s.send_message(msg)
+        except Exception as e:
+            app.logger.error('Levélküldési hiba: %s', e)
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+STATUS_HU = {
+    'pending': 'jóváhagyásra vár',
+    'confirmed': 'visszaigazolva',
+    'cancelled': 'lemondva',
+    'done': 'teljesítve',
+    'no_show': 'nem jelent meg',
+}
+
+
+def booking_rows(b, svc_name, st):
+    loc = (
+        'Stúdióban: ' + st['studio_address']
+        if b['location'] == 'studio'
+        else 'Házhoz megyek: ' + b['address']
+    )
+    price = '{:,}'.format(b['price_ft']).replace(',', '.') + ' Ft'
+    return [
+        ('Szolgáltatás', svc_name),
+        ('Időpont', f"{b['start_at']} – {b['end_at'][11:]}"),
+        ('Helyszín', loc),
+        ('Ár', price),
+        ('Állapot', STATUS_HU[b['status']].capitalize()),
+    ]
+
+
+def booking_text(b, svc_name, st):
+    return '\n'.join(f'{k}: {v}' for k, v in booking_rows(b, svc_name, st))
+
+
+def mail_customer(b, svc_name, st, headline):
+    link = '%s/lemondas.html?token=%s' % (st['site_url'].rstrip('/'), b['token'])
+    body = (
+        'Kedves %s!\n\n%s\n\n%s\n\nLemondás / megtekintés (legalább %s órával előtte): %s\n\n'
+        'Kérdés esetén: %s, %s\n\nÜdvözlettel,\n%s'
+        % (
+            b['name'],
+            headline,
+            booking_text(b, svc_name, st),
+            st['cancel_hours'],
+            link,
+            st['phone'],
+            st['contact_email'],
+            st['business_name'],
+        )
+    )
+    intro = f"Kedves <strong>{_esc(b['name'])}</strong>!<br>{_esc(headline)}"
+    footer = (
+        '<p style="margin:16px 0 0;font-size:13px;color:#5b4a46;text-align:center;line-height:1.55;">'
+        f'Online lemondás legkésőbb {st["cancel_hours"]} órával az időpont előtt lehetséges.<br>'
+        'Kérdés esetén: '
+        f'<a href="tel:{_esc(st["phone"])}" style="color:#8e5a55;font-weight:600;text-decoration:none;">'
+        f'{_esc(st["phone"])}</a> &bull; '
+        f'<a href="mailto:{_esc(st["contact_email"])}" style="color:#8e5a55;font-weight:600;text-decoration:none;">'
+        f'{_esc(st["contact_email"])}</a></p>'
+    )
+    html = _wrap_html(
+        title=headline.split('.')[0],
+        intro_html=intro,
+        rows=booking_rows(b, svc_name, st),
+        action_url=link,
+        action_label='Foglalás megtekintése / lemondása',
+        footer_html=footer,
+    )
+    send_mail(b['email'], '%s – %s' % (st['business_name'], headline.split('.')[0]), body, html)
+
+
+def mail_admin(b, svc_name, st, headline):
+    link = st['site_url'].rstrip('/') + '/admin/'
+    body = (
+        '%s\n\nVendég: %s, %s, %s\nMegjegyzés: %s\n\n%s\n\nKezelés: %s'
+        % (
+            headline,
+            b['name'],
+            b['phone'],
+            b['email'] or '-',
+            b['note'] or '-',
+            booking_text(b, svc_name, st),
+            link,
+        )
+    )
+    rows = [
+        ('Vendég', b['name']),
+        ('Telefon', b['phone']),
+        ('E-mail', b['email'] or '-'),
+        ('Megjegyzés', b['note'] or '-'),
+    ] + booking_rows(b, svc_name, st)
+    html = _wrap_html(
+        title=headline,
+        intro_html='Új értesítés érkezett a foglalási rendszerből:',
+        rows=rows,
+        action_url=link,
+        action_label='Megnyitás az admin felületen',
+    )
+    send_mail(st['admin_email'], '[Foglalás] ' + headline, body, html)
