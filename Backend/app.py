@@ -510,3 +510,83 @@ def err(msg, code=400):
 def row_dict(r):
     return {k: r[k] for k in r.keys()}
 
+
+# ----------------------------------------------------------------------------
+# 3) NYILVÁNOS API
+# ----------------------------------------------------------------------------
+@app.after_request
+def security_headers(resp):
+    if request.path.startswith('/api/'):
+        resp.headers['Cache-Control'] = 'no-store'
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
+    resp.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    resp.headers['Referrer-Policy'] = 'same-origin'
+    return resp
+
+
+@app.route('/')
+def home():
+    return send_from_directory(SITE, 'index.html')
+
+
+@app.route('/admin')
+@app.route('/admin/')
+def admin_page():
+    return send_from_directory(os.path.join(SITE, 'admin'), 'index.html')
+
+
+def get_service(sid, only_active=True):
+    try:
+        sid = int(sid)
+    except (TypeError, ValueError):
+        return None
+    sql = 'SELECT * FROM services WHERE id=?' + (' AND active=1' if only_active else '')
+    return db().execute(sql, (sid,)).fetchone()
+
+
+@app.get('/api/config')
+def api_config():
+    st = get_settings()
+    svcs = [
+        row_dict(r)
+        for r in db().execute(
+            'SELECT id,slug,name,category,description,duration_min,duration_text,price_ft '
+            'FROM services WHERE active=1 ORDER BY sort,id'
+        )
+    ]
+    return jsonify({
+        'business': {
+            'name': st['business_name'],
+            'address': st['studio_address'],
+            'phone': st['phone'],
+            'email': st['contact_email'],
+        },
+        'services': svcs,
+        'max_advance_days': int(st['max_advance_days']),
+        'cancel_hours': int(st['cancel_hours']),
+        'auto_confirm_studio': st['auto_confirm_studio'] == '1',
+    })
+
+
+@app.get('/api/availability/month')
+def api_month():
+    svc = get_service(request.args.get('service'))
+    loc = request.args.get('location', 'studio')
+    if not svc or loc not in ('studio', 'house'):
+        return err('Hibás szolgáltatás vagy helyszín.')
+    try:
+        y, m = [int(x) for x in request.args.get('month', '').split('-')]
+        first = date(y, m, 1)
+    except ValueError:
+        return err('Hibás hónap (ÉÉÉÉ-HH).')
+    st, con, n = get_settings(), db(), now_local()
+    today = n.date()
+    last_ok = today + timedelta(days=int(st['max_advance_days']))
+    days, d = {}, first
+    while d.month == m:
+        if today <= d <= last_ok:
+            c = len(day_slots(con, st, svc, loc, d, n))
+            if c:
+                days[d.isoformat()] = c
+        d += timedelta(days=1)
+    return jsonify({'days': days})
