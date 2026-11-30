@@ -590,3 +590,208 @@ def api_month():
                 days[d.isoformat()] = c
         d += timedelta(days=1)
     return jsonify({'days': days})
+
+
+@app.get('/api/availability')
+def api_day():
+    svc = get_service(request.args.get('service'))
+    loc = request.args.get('location', 'studio')
+    if not svc or loc not in ('studio', 'house'):
+        return err('Hibás szolgáltatás vagy helyszín.')
+    try:
+        d = date.fromisoformat(request.args.get('date', ''))
+    except ValueError:
+        return err('Hibás dátum.')
+    st, n = get_settings(), now_local()
+    if d < n.date() or d > n.date() + timedelta(days=int(st['max_advance_days'])):
+        return jsonify({'slots': []})
+    return jsonify({'slots': day_slots(db(), st, svc, loc, d, n)})
+
+
+EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+PHONE_RE = re.compile(r'^[+0-9 ()/\-]{7,20}$')
+
+
+def clean_contact(d, need_email):
+    name = str(d.get('name', '')).strip()
+    phone = str(d.get('phone', '')).strip()
+    email = str(d.get('email', '')).strip()
+    note = str(d.get('note', '')).strip()[:500]
+    if not 2 <= len(name) <= 80:
+        return None, 'Kérjük, add meg a nevedet.'
+    if not PHONE_RE.match(phone):
+        return None, 'Kérjük, érvényes telefonszámot adj meg.'
+    if (need_email or email) and not EMAIL_RE.match(email):
+        return None, 'Kérjük, érvényes e-mail címet adj meg.'
+    return (name, phone, email, note), None
+
+
+def create_booking(d, source, ignore_notice=False, status=None, consent=True):
+    con, st = db(), get_settings()
+    svc = get_service(d.get('service_id'))
+    loc = d.get('location', 'studio')
+    if not svc or loc not in ('studio', 'house'):
+        return None, 'Hibás szolgáltatás vagy helyszín.', 400
+    contact, e = clean_contact(d, need_email=(source == 'web'))
+    if e:
+        return None, e, 400
+    name, phone, email, note = contact
+    address = str(d.get('address', '')).strip()[:200]
+    if loc == 'house' and len(address) < 5:
+        return None, 'Házhoz menésnél kérjük, add meg a címet.', 400
+    try:
+        day = date.fromisoformat(str(d.get('date', '')))
+        t = str(d.get('time', ''))
+        start = datetime.combine(day, datetime.min.time()) + timedelta(minutes=hm(t))
+    except (ValueError, TypeError):
+        return None, 'Hibás dátum vagy időpont.', 400
+    n = now_local()
+    if not ignore_notice and day > n.date() + timedelta(days=int(st['max_advance_days'])):
+        return None, 'Ilyen távoli időpontra még nem lehet foglalni.', 400
+    end = start + timedelta(minutes=int(svc['duration_min']))
+    if status is None:
+        status = 'confirmed' if (loc == 'studio' and st['auto_confirm_studio'] == '1') else 'pending'
+    token = secrets.token_urlsafe(24)
+    con.execute('BEGIN IMMEDIATE')
+    try:
+        if t not in day_slots(con, st, svc, loc, day, n, ignore_notice=ignore_notice):
+            con.execute('ROLLBACK')
+            return None, 'Ez az időpont már nem szabad. Kérjük, válassz másikat.', 409
+        cur = con.execute(
+            'INSERT INTO bookings(token,service_id,start_at,end_at,location,address,name,phone,email,note,'
+            'status,price_ft,source,consent_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            (
+                token,
+                svc['id'],
+                start.strftime('%Y-%m-%d %H:%M'),
+                end.strftime('%Y-%m-%d %H:%M'),
+                loc,
+                address,
+                name,
+                phone,
+                email,
+                note,
+                status,
+                svc['price_ft'],
+                source,
+                n.strftime('%Y-%m-%d %H:%M') if consent else None,
+                n.strftime('%Y-%m-%d %H:%M'),
+            ),
+        )
+        con.execute('COMMIT')
+    except Exception:
+        con.execute('ROLLBACK')
+        raise
+    b = con.execute('SELECT * FROM bookings WHERE id=?', (cur.lastrowid,)).fetchone()
+    return (b, svc, st), None, 201
+
+
+@app.post('/api/bookings')
+def api_book():
+    if rate_limited('book:' + client_ip(), 8, 3600):
+        return err('Túl sok próbálkozás. Kérjük, próbáld újra később, vagy hívj minket.', 429)
+    d = request.get_json(silent=True) or {}
+    if d.get('website'):
+        return jsonify({'ok': True, 'status': 'pending', 'token': ''})
+    if not d.get('consent'):
+        return err('A foglaláshoz el kell fogadnod az ÁSZF-et és az adatkezelési tájékoztatót.')
+    res, msg, code = create_booking(d, 'web')
+    if not res:
+        return err(msg, code)
+    b, svc, st = res
+    if b['status'] == 'confirmed':
+        mail_customer(b, svc['name'], st, 'Foglalásodat visszaigazoljuk. Köszönjük, hogy minket választottál!')
+    else:
+        mail_customer(b, svc['name'], st, 'Foglalásod megérkezett. Hamarosan visszajelzünk, amint jóváhagytuk.')
+    mail_admin(b, svc['name'], st, 'Új foglalás: %s, %s' % (b['name'], b['start_at']))
+    return jsonify({
+        'ok': True,
+        'token': b['token'],
+        'status': b['status'],
+        'start_at': b['start_at'],
+        'end_at': b['end_at'],
+        'service': svc['name'],
+    }), 201
+
+
+def booking_by_token(token):
+    return db().execute(
+        'SELECT b.*, s.name AS service_name FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.token=?',
+        (token,),
+    ).fetchone()
+
+
+def hours_until(b):
+    return (datetime.strptime(b['start_at'], '%Y-%m-%d %H:%M') - now_local()).total_seconds() / 3600
+
+
+@app.get('/api/bookings/<token>')
+def api_booking_get(token):
+    b, st = booking_by_token(token), get_settings()
+    if not b:
+        return err('A foglalás nem található.', 404)
+    can = b['status'] in ('pending', 'confirmed') and hours_until(b) >= int(st['cancel_hours'])
+    return jsonify({
+        'service': b['service_name'],
+        'start_at': b['start_at'],
+        'end_at': b['end_at'],
+        'location': b['location'],
+        'address': b['address'],
+        'name': b['name'],
+        'status': b['status'],
+        'status_text': STATUS_HU[b['status']],
+        'price_ft': b['price_ft'],
+        'can_cancel': can,
+        'cancel_hours': int(st['cancel_hours']),
+        'studio_address': st['studio_address'],
+        'phone': st['phone'],
+    })
+
+
+@app.post('/api/bookings/<token>/cancel')
+def api_booking_cancel(token):
+    if rate_limited('cancel:' + client_ip(), 20, 3600):
+        return err('Túl sok próbálkozás.', 429)
+    b, st, con = booking_by_token(token), get_settings(), db()
+    if not b:
+        return err('A foglalás nem található.', 404)
+    if b['status'] not in ('pending', 'confirmed'):
+        return err('Ez a foglalás már nem mondható le.')
+    if hours_until(b) < int(st['cancel_hours']):
+        return err(
+            'Online lemondás csak %s órával az időpont előtt lehetséges. Kérjük, hívj minket: %s'
+            % (st['cancel_hours'], st['phone']),
+            403,
+        )
+    con.execute(
+        "UPDATE bookings SET status='cancelled', cancelled_at=?, cancel_reason='A vendég lemondta' WHERE id=?",
+        (now_local().strftime('%Y-%m-%d %H:%M'), b['id']),
+    )
+    b2 = con.execute('SELECT * FROM bookings WHERE id=?', (b['id'],)).fetchone()
+    mail_customer(b2, b['service_name'], st, 'Foglalásodat lemondtuk, ahogy kérted.')
+    mail_admin(b2, b['service_name'], st, 'LEMONDÁS: %s, %s' % (b['name'], b['start_at']))
+    return jsonify({'ok': True})
+
+
+@app.get('/api/bookings/<token>/ics')
+def api_booking_ics(token):
+    b = booking_by_token(token)
+    if not b:
+        return err('A foglalás nem található.', 404)
+    st = get_settings()
+    f = lambda s: s.replace('-', '').replace(':', '').replace(' ', 'T') + '00'
+    where = st['studio_address'] if b['location'] == 'studio' else b['address']
+    ics = (
+        'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Dora Makeup//HU\r\nBEGIN:VEVENT\r\n'
+        f'UID:{b["token"][:12]}@dora-makeup\r\n'
+        f'DTSTAMP:{datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")}\r\n'
+        f'DTSTART:{f(b["start_at"])}\r\nDTEND:{f(b["end_at"])}\r\n'
+        f'SUMMARY:Dóra Makeup – {b["service_name"]}\r\nLOCATION:{where}\r\n'
+        'END:VEVENT\r\nEND:VCALENDAR\r\n'
+    )
+    return Response(
+        ics,
+        mimetype='text/calendar',
+        headers={'Content-Disposition': 'attachment; filename=idopont.ics'},
+    )
+
