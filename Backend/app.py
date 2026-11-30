@@ -483,3 +483,30 @@ def mail_admin(b, svc_name, st, headline):
         action_label='Megnyitás az admin felületen',
     )
     send_mail(st['admin_email'], '[Foglalás] ' + headline, body, html)
+
+# --- sebességkorlátozás -----------------------------------------------------
+_hits = defaultdict(deque)
+
+
+def rate_limited(key, limit, window_s):
+    now = time.time()
+    q = _hits[key]
+    while q and q[0] < now - window_s:
+        q.popleft()
+    if len(q) >= limit:
+        return True
+    q.append(now)
+    return False
+
+
+def client_ip():
+    return (request.headers.get('X-Forwarded-For', request.remote_addr) or '').split(',')[0].strip()
+
+
+def err(msg, code=400):
+    return jsonify({'error': msg}), code
+
+
+def row_dict(r):
+    return {k: r[k] for k in r.keys()}
+
