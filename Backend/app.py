@@ -795,3 +795,233 @@ def api_booking_ics(token):
         headers={'Content-Disposition': 'attachment; filename=idopont.ics'},
     )
 
+
+# ----------------------------------------------------------------------------
+# 4) ADMIN API
+# ----------------------------------------------------------------------------
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*a, **k):
+        if not session.get('admin'):
+            return err('Nincs bejelentkezve.', 401)
+        if request.method != 'GET' and request.headers.get('X-Dora') != '1':
+            return err('Érvénytelen kérés.', 403)
+        return fn(*a, **k)
+
+    return wrapper
+
+
+@app.post('/api/admin/login')
+def adm_login():
+    if rate_limited('login:' + client_ip(), 8, 900):
+        return err('Túl sok próbálkozás. Várj 15 percet.', 429)
+    d = request.get_json(silent=True) or {}
+    pw, user = str(d.get('password', '')), str(d.get('username', ''))
+    ok_user = hmac.compare_digest(user.strip().lower().encode(), ADMIN_USER.lower().encode())
+    ok_pw = hmac.compare_digest(pw.encode(), ADMIN_PASSWORD.encode())
+    if ok_user and ok_pw:
+        session.clear()
+        session['admin'] = True
+        session.permanent = True
+        return jsonify({'ok': True})
+    return err('Hibás felhasználónév vagy jelszó.', 401)
+
+
+@app.post('/api/admin/logout')
+def adm_logout():
+    session.clear()
+    return jsonify({'ok': True})
+
+
+@app.get('/api/admin/me')
+def adm_me():
+    return jsonify({'admin': bool(session.get('admin')), 'default_password': weak_password()})
+
+
+def booking_row_public(r):
+    d = row_dict(r)
+    d.pop('token', None)
+    return d
+
+
+@app.get('/api/admin/bookings')
+@admin_required
+def adm_bookings():
+    a = request.args
+    sql = 'SELECT b.*, s.name AS service_name FROM bookings b JOIN services s ON s.id=b.service_id WHERE 1=1'
+    p = []
+    if a.get('status'):
+        sql += ' AND b.status=?'
+        p.append(a['status'])
+    frm = a.get('from', now_local().date().isoformat())
+    if frm:
+        sql += ' AND substr(b.start_at,1,10)>=?'
+        p.append(frm)
+    if a.get('to'):
+        sql += ' AND substr(b.start_at,1,10)<=?'
+        p.append(a['to'])
+    if a.get('q'):
+        sql += ' AND (b.name LIKE ? OR b.phone LIKE ? OR b.email LIKE ?)'
+        p += ['%' + a['q'] + '%'] * 3
+    sql += ' ORDER BY b.start_at'
+    rows = [booking_row_public(r) for r in db().execute(sql, p)]
+    pending = db().execute(
+        "SELECT COUNT(*) c FROM bookings WHERE status='pending' AND substr(start_at,1,10)>=?",
+        (now_local().date().isoformat(),),
+    ).fetchone()['c']
+    return jsonify({'bookings': rows, 'pending_total': pending})
+
+
+@app.get('/api/admin/bookings.csv')
+@admin_required
+def adm_bookings_csv():
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=';')
+    w.writerow([
+        'Kezdés', 'Vége', 'Szolgáltatás', 'Helyszín', 'Cím',
+        'Név', 'Telefon', 'E-mail', 'Állapot', 'Ár (Ft)', 'Megjegyzés',
+    ])
+    for r in db().execute(
+        'SELECT b.*, s.name AS sn FROM bookings b JOIN services s ON s.id=b.service_id ORDER BY b.start_at'
+    ):
+        w.writerow([
+            r['start_at'], r['end_at'], r['sn'], r['location'], r['address'],
+            r['name'], r['phone'], r['email'], STATUS_HU[r['status']], r['price_ft'], r['note'],
+        ])
+    return Response(
+        '\ufeff' + out.getvalue(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=foglalasok.csv'},
+    )
+
+
+@app.post('/api/admin/bookings')
+@admin_required
+def adm_booking_create():
+    d = request.get_json(silent=True) or {}
+    res, msg, code = create_booking(d, 'admin', ignore_notice=True, status=d.get('status', 'confirmed'), consent=False)
+    if not res:
+        return err(msg, code)
+    b, svc, st = res
+    if b['email'] and d.get('notify'):
+        mail_customer(b, svc['name'], st, 'Időpontodat rögzítettük.')
+    return jsonify({'ok': True, 'id': b['id']}), 201
+
+
+@app.patch('/api/admin/bookings/<int:bid>')
+@admin_required
+def adm_booking_patch(bid):
+    d = request.get_json(silent=True) or {}
+    con, st = db(), get_settings()
+    b = con.execute(
+        'SELECT b.*, s.name AS sn FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.id=?',
+        (bid,),
+    ).fetchone()
+    if not b:
+        return err('Nem található.', 404)
+    status = d.get('status', b['status'])
+    if status not in STATUS_HU:
+        return err('Hibás állapot.')
+    note = str(d.get('note', b['note']))[:500]
+    reason = str(d.get('reason', ''))[:200]
+    cancelled_at = (
+        now_local().strftime('%Y-%m-%d %H:%M')
+        if status == 'cancelled' and b['status'] != 'cancelled'
+        else b['cancelled_at']
+    )
+    con.execute(
+        'UPDATE bookings SET status=?, note=?, cancelled_at=?, cancel_reason=? WHERE id=?',
+        (status, note, cancelled_at, reason or b['cancel_reason'], bid),
+    )
+    b2 = con.execute('SELECT * FROM bookings WHERE id=?', (bid,)).fetchone()
+    if d.get('notify') and b2['email'] and status != b['status']:
+        if status == 'confirmed':
+            mail_customer(b2, b['sn'], st, 'Foglalásodat visszaigazoltuk. Várunk szeretettel!')
+        elif status == 'cancelled':
+            mail_customer(
+                b2, b['sn'], st,
+                'Sajnáljuk, de az időpontot le kellett mondanunk.' + (' Ok: %s' % reason if reason else ''),
+            )
+    return jsonify({'ok': True})
+
+
+@app.delete('/api/admin/bookings/<int:bid>')
+@admin_required
+def adm_booking_delete(bid):
+    db().execute('DELETE FROM bookings WHERE id=?', (bid,))
+    return jsonify({'ok': True})
+
+
+# --- szolgáltatások -----------------------------------------------------------
+def service_fields(d):
+    try:
+        out = {
+            'name': str(d['name']).strip()[:100],
+            'category': d.get('category', 'smink'),
+            'description': str(d.get('description', ''))[:400],
+            'duration_min': int(d['duration_min']),
+            'duration_text': str(d.get('duration_text', ''))[:40],
+            'price_ft': int(d['price_ft']),
+            'active': 1 if d.get('active', True) else 0,
+            'sort': int(d.get('sort', 0)),
+        }
+    except (KeyError, ValueError, TypeError):
+        return None
+    if not out['name'] or out['category'] not in ('smink', 'tanacsadas') or not 5 <= out['duration_min'] <= 600 or out['price_ft'] < 0:
+        return None
+    return out
+
+
+@app.get('/api/admin/services')
+@admin_required
+def adm_services():
+    return jsonify({'services': [row_dict(r) for r in db().execute('SELECT * FROM services ORDER BY sort,id')]})
+
+
+@app.post('/api/admin/services')
+@admin_required
+def adm_service_create():
+    f = service_fields(request.get_json(silent=True) or {})
+    if not f:
+        return err('Hibás adatok (név, perc, ár kötelező).')
+    slug = re.sub(r'[^a-z0-9]+', '-', f['name'].lower()).strip('-') or 'szolgaltatas'
+    slug += '-' + secrets.token_hex(2)
+    db().execute(
+        'INSERT INTO services(slug,name,category,description,duration_min,duration_text,price_ft,active,sort) '
+        'VALUES (?,?,?,?,?,?,?,?,?)',
+        (
+            slug, f['name'], f['category'], f['description'],
+            f['duration_min'], f['duration_text'], f['price_ft'], f['active'], f['sort'],
+        ),
+    )
+    return jsonify({'ok': True}), 201
+
+
+@app.put('/api/admin/services/<int:sid>')
+@admin_required
+def adm_service_update(sid):
+    f = service_fields(request.get_json(silent=True) or {})
+    if not f:
+        return err('Hibás adatok (név, perc, ár kötelező).')
+    db().execute(
+        'UPDATE services SET name=?,category=?,description=?,duration_min=?,duration_text=?,price_ft=?,active=?,sort=? WHERE id=?',
+        (
+            f['name'], f['category'], f['description'], f['duration_min'],
+            f['duration_text'], f['price_ft'], f['active'], f['sort'], sid,
+        ),
+    )
+    return jsonify({'ok': True})
+
+
+@app.get('/api/admin/availability')
+@admin_required
+def adm_availability():
+    svc = get_service(request.args.get('service'), only_active=False)
+    loc = request.args.get('location', 'studio')
+    try:
+        d = date.fromisoformat(request.args.get('date', ''))
+    except ValueError:
+        return err('Hibás dátum.')
+    if not svc or loc not in ('studio', 'house'):
+        return err('Hibás szolgáltatás vagy helyszín.')
+    return jsonify({'slots': day_slots(db(), get_settings(), svc, loc, d, ignore_notice=True)})
