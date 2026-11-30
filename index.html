@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dóra Makeup – smink és sminktanácsadás</title>
+<meta name="description" content="Dóra Makeup: mindennapi, alkalmi és menyasszonyi smink, sminktanácsadás és smink &amp; fotózás. Saját stúdió Bélapátfalván, házhoz is megyek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Cinzel:wght@500;700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- AZ EGÉSZ OLDAL KÜLSŐ TARTÓJA: alap háttérszín, betűtípus és szövegszín. Minden más ezen belül van. -->
+<div class="top-div-1">
+<!-- Az oldal legteteje: ide ugrik a logóra kattintás és a „vissza a tetejére" gomb. -->
+<div id="top"></div>
+
+<!-- ===== FELSŐ MENÜ (görgetéskor is fent marad) ===== Asztali gépen a menüpontok egy sorban, telefonon a hamburger gomb mögött, lenyitva jelennek meg. -->
+<div id="nav" class="nav-div-1"><div class="nav-div-2">
+<!-- LOGÓ: a „DORA" felirat, mögötte a rózsás ecsetvonás (SVG), alatta a MAKEUP felirat. -->
+<a href="#top" aria-label="Dora Makeup" class="nav-a-1"><svg aria-hidden="true" viewBox="0 0 150 56" class="nav-svg-1"><defs><filter id="brushrough" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.28" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs><g filter="url(#brushrough)"><path d="M0 47 L26 38 L66 24 L108 10 L148 2 L150 8 L126 18 L142 20 L96 36 L52 50 L8 56 Z" fill="#B98A86" opacity=".8"/><path d="M12 42 L70 22 L130 8" stroke="#F3EAE4" stroke-width="1.4" opacity=".28" fill="none"/><path d="M24 50 L84 32 L138 14" stroke="#F3EAE4" stroke-width="1" opacity=".22" fill="none"/></g></svg><span class="nav-span-1">DORA</span><span class="nav-span-2">MAKEUP</span></a>
+<!-- HAMBURGER GOMB: csak kisebb képernyőn látszik, a js/script.js nyitja-zárja a menüt. -->
+<button class="nav-toggle" type="button" aria-label="Menü megnyitása" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<!-- MENÜPONTOK: a kattintás az oldal megfelelő részére görget (a href értéke a szakasz azonosítója). -->
+<div class="nav-div-3 nav-menu" id="menu">
+<a href="#munkak">Munkáim</a><a href="#szolgaltatasok">Szolgáltatások</a><a href="#fotozas">Dóra × Laura Photography</a><a href="#kepzettseg">Képzettség</a>
+<a href="foglalas.html" class="nav-a-2">Időpontfoglalás</a>
+</div>
+</div></div>
+
+<!-- ===== ELSŐ KÉPERNYŐ ===== A nyitókép és a futó sötét sáv együtt kitölti a böngészőablakot, így a sáv az ablak alján van. -->
+<div class="hero-screen">
+<!-- NYITÓKÉP (hero): bal oldalon a szöveg és a gombok, jobb oldalon Dóri képe. Telefonon egymás alá kerülnek. -->
+<div id="fooldal" class="fooldal-div-1">
+<!-- Bal oldal: kézírásos felirat, főcím, alcím és a két gomb (Foglalás, Munkáim). -->
+<div>
+<div class="fooldal-div-2">Szépség, ahogy te vagy</div>
+<h1 class="fooldal-h1-1">Smink és sminktanácsadás</h1>
+<p class="fooldal-p-1">Online időpontfoglalás néhány kattintással.</p>
+<div class="fooldal-div-3">
+<a href="foglalas.html" class="pulse fooldal-a-1">Foglalj időpontot</a>
+<a href="#munkak" class="fooldal-a-2">Munkáim</a>
+</div>
+</div>
+<!-- Jobb oldal: Dóri fényképe ívelt keretben, két lebegő díszkörrel. A kép mérete az ablak magasságához igazodik. -->
+<div class="fooldal-div-4">
+<div class="fooldal-div-5"><img src="img/hero.jpg" alt="Dóra sminkel egy modellt a tükör előtt" class="fooldal-img-1"></div>
+<div class="fl fooldal-div-6"></div>
+<div class="fl fooldal-div-7"></div>
+</div>
+</div>
+
+<!-- FUTÓ SÖTÉT SÁV a szívecskékkel: a szöveg folyamatosan balra úszik (a „tick" osztály animációja a CSS-ben). A tartalma kétszer szerepel, hogy a körbefordulás észrevétlen legyen. -->
+<div id="futoszalag" class="futoszalag-div-1"><div class="tick futoszalag-div-2"><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINK</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">SMINKTANÁCSADÁS</span><span class="futoszalag-span-2">♥</span><span class="futoszalag-span-1">ONLINE FOGLALÁS</span><span class="futoszalag-span-2">♥</span></div></div>
+</div>
+
+<!-- ===== MUNKÁIM ===== Fényképrács: a 7 kép egy sorba tördelt, középre igazított csempékben. Telefonon két oszlop. -->
+<div id="munkak" class="munkak-div-1"><div class="munkak-div-2">
+<h2 class="rv munkak-h2-1">Munkáim</h2>
+<p class="munkak-p-1">Válogatás a legkedvesebb sminkekből.</p>
+<div class="munkak-div-3"><div class="rv tile munkak-div-4"><img src="img/munka-1.jpg" alt="Természetes, meleg tónusú smink" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-2.jpg" alt="Fotózáshoz készült smink" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-3.jpg" alt="Szürkés-kék szemhéjsmink" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-4.jpg" alt="Természetes smink szemüveggel" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-5.jpg" alt="Természetes smink, barna ajak" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-6.jpg" alt="Színes szemsmink" class="munkak-img-1"></div><div class="rv tile munkak-div-4"><img src="img/munka-7.jpg" alt="Sötét szemsmink, fényes ajkak" class="munkak-img-1"></div></div>
+</div></div>
+
+<!-- ===== ELŐTTE ÉS UTÁNA ===== Két egyforma kép egymás mellett (telefonon egymás alatt), ELŐTTE / UTÁNA címkével. -->
+<div id="elotte-utana" class="elotte-utana-div-1"><div class="elotte-utana-div-2">
+<div class="elotte-utana-div-3"><div class="elotte-utana-div-4">Egy átalakulás, ami nem elfed, hanem kiemel</div>
+<h2 class="rv elotte-utana-h2-1">Előtte és utána</h2></div>
+<div class="elotte-utana-div-5">
+<div class="rv elotte-utana-div-6"><img src="img/elotte.jpg" alt="Vendég smink előtt" class="elotte-utana-img-1"><div class="elotte-utana-div-7">ELŐTTE</div></div>
+<div class="rv elotte-utana-div-6"><img src="img/utana.jpg" alt="Ugyanaz a vendég smink után" class="elotte-utana-img-1"><div class="elotte-utana-div-8">UTÁNA</div></div>
+</div>
+<p class="elotte-utana-p-1">Smink: Dóra Makeup · Fotó: Laura Konya Photography</p>
+</div></div>
+
+<!-- ===== SZOLGÁLTATÁSOK ===== Három csoport: Smink (4 kártya), Sminktanácsadó (3 csomag + információs doboz), Smink & fotózás (3 csomag + doboz), végül a kiszállási díj. -->
+<div id="szolgaltatasok" class="szolgaltatasok-div-1"><div class="szolgaltatasok-div-2">
+<h2 class="rv szolgaltatasok-h2-1">Szolgáltatások</h2>
+<p class="szolgaltatasok-p-1">Szolgáltatásaim között a prémium mindennapi, az alkalmi és a tartós menyasszonyi sminkek mellett a személyre szabott sminktanácsadást is megtalálod.</p>
+
+<!-- Smink csoport: négy árkártya (mindennapi, alkalmi, menyasszonyi próba, menyasszonyi). -->
+<div class="szolgaltatasok-div-3"><div class="szolgaltatasok-div-4">Professzionális</div><h2 class="rv szolgaltatasok-h2-2">SMINK</h2><p class="szolgaltatasok-p-2">PROFESSZIONÁLIS SMINK SZOLGÁLTATÁSOK</p></div>
+<div class="szolgaltatasok-div-5"><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-1">MINDENNAPI SMINK</h3><div class="szolgaltatasok-div-7">Soft-everyday makeup</div><p class="szolgaltatasok-p-3">Ha egy természetes, friss bőrkép a célod, ez a szolgáltatás tökéletes választás! 45–60 perc alatt varázsolunk el arcformázással, szemöldök formázással és szempillaspirállal!</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">12.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">45–60 perc</div></div></div><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-1">ALKALMI SMINK</h3><div class="szolgaltatasok-div-7">Matt Glam, Dewy Glam makeup</div><p class="szolgaltatasok-p-3">Egy különleges eseményre készülsz? Fedezd fel a különböző trendeket, mint a smokey eye vagy a gyöngyök használata! 60–120 perc alatt álmodjuk meg a tökéletes megjelenést.</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">14.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">60–120 perc</div></div></div><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-1">MENYASSZONYI PRÓBASMINK</h3><div class="szolgaltatasok-div-11"></div><p class="szolgaltatasok-p-3">Tervezzük meg együtt a Nagy Napodat! A próbasmink során bőr előkészítési tippeket is kapsz. 80–120 perc alatt megtaláljuk a legjobb megoldást!</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">18.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">80–120 perc</div></div></div><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-1">MENYASSZONYI SMINK</h3><div class="szolgaltatasok-div-11"></div><p class="szolgaltatasok-p-3">A nagy napra szánt sminked, a próbasmink alapján, mini arcmasszázzsal, hogy a stressz távol maradjon! 80–120 perc alatt a legszebb énedet hozom ki belőled.</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">30.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">80–120 perc</div></div></div></div>
+
+<!-- Sminktanácsadó csoport: Basic / Standard / Premium csomag, alatta a „Fontos információ" doboz. -->
+<div class="szolgaltatasok-div-3"><div class="szolgaltatasok-div-4">Személyre szabott tudás</div><h2 class="rv szolgaltatasok-h2-2">SMINKTANÁCSADÓ</h2><p class="szolgaltatasok-p-2">SZEMÉLYRE SZABOTT TUDÁS. MAGABIZTOS MEGJELENÉS.</p></div>
+<div class="szolgaltatasok-div-5"><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-2">BASIC</h3><div class="szolgaltatasok-div-7">Sminktanácsadás</div><p class="szolgaltatasok-p-3">A tökéletes alapok elsajátítása a mindennapokra. Megismerjük az arcformádat és bőrtípusodat, és lépésről lépésre felépítjük a hozzád illő természetes sminket, amit otthon is könnyedén alkalmazhatsz.</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">18.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">75 perc</div></div></div><div class="rv card szolgaltatasok-div-12"><div class="szolgaltatasok-div-13">AJÁNLOTT</div><h3 class="szolgaltatasok-h3-2">STANDARD</h3><div class="szolgaltatasok-div-7">Sminktanácsadás</div><p class="szolgaltatasok-p-3">Komplett nappali és alkalmi smink oktatás az arcformád, szemformád és bőrtípusod figyelembevételével. Megtanuljuk a számodra előnyös technikákat, színeket, valamint a műszempilla felhelyezés alapjait is.</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">25.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">120 perc</div></div></div><div class="rv card szolgaltatasok-div-6"><h3 class="szolgaltatasok-h3-2">PREMIUM</h3><div class="szolgaltatasok-div-7">Sminktanácsadás</div><p class="szolgaltatasok-p-3">Teljes körű sminkoktatás: nappali, alkalmi és glam sminkek, részletes arc-, szem-, bőrtípus- és színtípus-elemzéssel. Műszempilla felhelyezés oktatás és személyre szabott termék- és eszközajánlás.</p><div class="szolgaltatasok-div-8"><div class="szolgaltatasok-div-9">32.000 <span class="szolgaltatasok-span-1">Ft</span></div><div class="szolgaltatasok-div-10">180 perc</div></div></div></div>
+<div class="rv szolgaltatasok-div-14"><h3 class="szolgaltatasok-h3-3">FONTOS INFORMÁCIÓ</h3><div class="szolgaltatasok-div-15"><div class="szolgaltatasok-div-16">A tanácsadás egyéni, kizárólag egy vendég részére történik.</div><div class="szolgaltatasok-div-16">Kérlek, smink nélkül vagy minimális sminkben érkezz.</div><div class="szolgaltatasok-div-16">Hozd magaddal a saját sminktermékeidet és ecseteidet, ha van!</div><div class="szolgaltatasok-div-16">Lemondás vagy módosítás legalább 24 órával a lefoglalt időpont előtt lehetséges.</div></div></div>
+
+<!-- Smink & fotózás (Dóra × Laura Photography): a menü „Dóra × Laura Photography" pontja ide ugrik. -->
+<!-- Smink & fotózás csoport: Mini / Glow / Beauty csomag, alatta a csomagokról szóló doboz. -->
+<div id="fotozas" class="szolgaltatasok-div-17"><!-- LOGÓK: Dóra Makeup × Laura Konya Photography. Meleg, barackos hátterű kártyán (a logók eredeti hátteréhez illik).
+     Új logófájl esetén az img/ mappában cseréld le a logo-dora.png, logo-x.png vagy logo-lk.png fájlt. -->
+<div class="rv fotozas-logok">
+<img class="fotozas-logo-dora" src="img/logo-dora.png" alt="Dóra Makeup logó">
+<img class="fotozas-logo-x" src="img/logo-x.png" alt="×">
+<img class="fotozas-logo-lk" src="img/logo-lk.png" alt="Laura Konya Photography – art begins with you">
+</div><h2 class="rv szolgaltatasok-h2-2">SMINK &amp; FOTÓZÁS</h2><p class="szolgaltatasok-p-2">TERMÉSZETES SZÉPSÉG. VALÓDI PILLANATOK.</p></div>
+<p class="szolgaltatasok-p-4">Professzionális smink és természetes fényű fotózás – egy helyen, egy élményben. Hogy a kamera előtt is önmagad lehess.</p>
+<div class="szolgaltatasok-div-5"><div class="rv card szolgaltatasok-div-18"><h3 class="szolgaltatasok-h3-4">MINI</h3><div class="szolgaltatasok-div-19">TERMÉSZETESEN TE</div><div class="szolgaltatasok-div-20">24.210 Ft</div><ul class="szolgaltatasok-ul-1"><li class="szolgaltatasok-li-1">Mindennapi, természetes smink (45–60 perc)</li><li class="szolgaltatasok-li-1">30 perc fotózás</li><li class="szolgaltatasok-li-1">10 db szerkesztett kép</li><li class="szolgaltatasok-li-1">Helyszín egyeztetés alapján</li></ul></div><div class="rv card szolgaltatasok-div-18"><h3 class="szolgaltatasok-h3-4">GLOW</h3><div class="szolgaltatasok-div-19">RAGYOGÓ MEGJELENÉS</div><div class="szolgaltatasok-div-20">31.500 Ft</div><ul class="szolgaltatasok-ul-1"><li class="szolgaltatasok-li-1">Alkalmi smink (matt vagy dewy glam)</li><li class="szolgaltatasok-li-1">45–60 perc fotózás</li><li class="szolgaltatasok-li-1">20 db szerkesztett kép</li><li class="szolgaltatasok-li-1">Helyszín egyeztetés alapján</li></ul></div><div class="rv card szolgaltatasok-div-18"><h3 class="szolgaltatasok-h3-4">BEAUTY</h3><div class="szolgaltatasok-div-19">TELJES ÉLMÉNY</div><div class="szolgaltatasok-div-20">37.800 Ft</div><ul class="szolgaltatasok-ul-1"><li class="szolgaltatasok-li-1">Alkalmi smink (matt vagy dewy glam)</li><li class="szolgaltatasok-li-1">90 perc fotózás</li><li class="szolgaltatasok-li-1">35 db szerkesztett kép</li><li class="szolgaltatasok-li-1">2 szett / ruhaváltás</li><li class="szolgaltatasok-li-1">Helyszín egyeztetés alapján</li></ul></div></div>
+<div class="rv szolgaltatasok-div-14"><h3 class="szolgaltatasok-h3-3">A CSOMAGOKRÓL</h3><div class="szolgaltatasok-div-15"><div class="szolgaltatasok-div-16">Együtt, professzionálisan.</div><div class="szolgaltatasok-div-16">Egyedi igények szerint alakítható.</div><div class="szolgaltatasok-div-16">A kiválasztott képek digitális átadása.</div><div class="szolgaltatasok-div-16">Segítség a pózolásban.</div><div class="szolgaltatasok-div-16"><b>Extra képek:</b><div class="szolgaltatasok-div-21">800 Ft / db</div></div><div class="szolgaltatasok-div-16"><b>Helyszín: Bélapátfalva</b><div>Kiszállás egyeztetés kérdése.</div></div></div></div>
+
+<!-- Kiszállási díj doboz: Budapest, Eger, egyéb települések, parkolás. -->
+<div class="rv szolgaltatasok-div-14"><h3 class="szolgaltatasok-h3-3">KISZÁLLÁSI DÍJ</h3><div class="szolgaltatasok-div-15"><div class="szolgaltatasok-div-16"><b class="szolgaltatasok-b-1">BUDAPEST</b><div class="szolgaltatasok-div-22">20.000 Ft</div></div><div class="szolgaltatasok-div-16"><b class="szolgaltatasok-b-1">EGER</b><div class="szolgaltatasok-div-22">4.000 Ft</div></div><div class="szolgaltatasok-div-16"><b class="szolgaltatasok-b-1">EGYÉB TELEPÜLÉSEK</b><div class="szolgaltatasok-div-22">150 Ft / km</div>A kiszállási díj távolság alapján kerül megállapításra.</div><div class="szolgaltatasok-div-16"><b class="szolgaltatasok-b-1">PARKOLÁSI DÍJ</b><div>A parkolás díja a vendéget terheli.</div></div></div></div>
+</div></div>
+
+<!-- ===== RÓLAM ===== Dóri portréja és a bemutatkozó szöveg, két kis címkével (Saját stúdió / Házhoz is megyek). -->
+<div id="rolam" class="rolam-div-1"><div class="rolam-div-2">
+<div class="rv rolam-div-3"><img src="img/portre.jpg" alt="Dóra portré" class="rolam-img-1"></div>
+<div>
+<div class="rolam-div-4">Szia!</div>
+<h2 class="rv rolam-h2-1">Dóra vagyok.</h2>
+<p class="rolam-p-1">Számomra a smink nem elfed, hanem kiemel. Azt szeretném, hogy amikor belenézel a tükörbe, önmagadat lásd, csak egy kicsit magabiztosabban. Legyen szó természetes hétköznapi sminkről, különleges estéről, a nagy napodról vagy egy fotózásról, mindig az arcvonásaidhoz, a bőrtípusodhoz és az elképzeléseidhez igazítom.</p>
+<p class="rolam-p-1">Saját stúdióban várlak, ahol nyugodtan, kényelmesen készülhetsz. Ha viszont nem szeretnél elindulni, házhoz is megyek: akár az esküvőd reggelén, akár egy ünnepi készülődéshez. A kiszállás díját a Szolgáltatásoknál találod.</p>
+<p class="rolam-p-2">Ha pedig szeretnéd megtanulni, hogyan sminkelj magadnak, a sminktanácsadáson lépésről lépésre megmutatom.</p>
+<div class="rolam-div-5"><span class="rolam-span-1">Saját stúdió</span><span class="rolam-span-1">Házhoz is megyek</span></div>
+<p class="rolam-p-3">3346 Bélapátfalva, Hársas utca 2.</p>
+</div>
+</div></div>
+
+</div>
+</body>
+</html>
