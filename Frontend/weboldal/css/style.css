@@ -1294,3 +1294,25 @@ a:hover{opacity:.8}
 
 /* Lábléc jogi linkjei (ÁSZF, Adatkezelés) */
 .lablec-link{text-decoration:underline}
+
+/* ===== Mobil es tablet finomhangolas ===== */
+@media (min-width:601px) and (max-width:1000px){
+  .hero-screen .fooldal-div-1{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:32px 24px}
+  .fooldal-h1-1{font-size:clamp(34px,5.4vw,48px);overflow-wrap:anywhere}
+  .fooldal-div-4{min-width:0;width:100%}
+  .munkak-div-4{flex:0 1 calc((100% - 40px)/3);min-width:0}
+  .szolgaltatasok-div-5,.foglalas-div-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .szolgaltatasok-div-5 > *, .foglalas-div-3 > *{min-width:0;overflow-wrap:anywhere}
+}
+@media (max-width:600px){
+  .fooldal-div-1,.rolam-div-2,.szolgaltatasok-div-5,.foglalas-div-3{grid-template-columns:minmax(0,1fr)}
+  .fooldal-div-3 > a{max-width:100%;box-sizing:border-box;text-align:center}
+  .szolgaltatasok-div-5 > *, .foglalas-div-3 > *{min-width:0;overflow-wrap:anywhere}
+}
+@media (max-width:360px){
+  .fooldal-div-3{flex-direction:column;align-items:stretch}
+  .fooldal-div-1,.munkak-div-2,.szolgaltatasok-div-2,.foglalas-div-1{padding-left:16px;padding-right:16px}
+  .munkak-div-3{gap:12px}
+  .munkak-div-4{flex-basis:calc(50% - 6px)}
+  .szolgaltatasok-div-6,.szolgaltatasok-div-18{padding:18px}
+}
