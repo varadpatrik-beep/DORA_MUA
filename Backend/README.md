@@ -1,30 +1,33 @@
-# AFP projekt – Dóra Makeup
+# Dóra Makeup – Backend (`backend` branch)
 
-## Mappák és felelősségek
-- `Frontend/weboldal/`: HTML, CSS, JavaScript, admin felület, képek és a böngésző által használt településadatok. Ez a Flask nyilvános statikus gyökere.
-- `Frontend/Dokumentacio/`: frontend megvalósítás. `Frontend/Forrasadatok/`: eredeti HU.txt településlista. `Frontend/Archivum/`: az eredetileg mellékelt korábbi weboldal-RAR (változatlan mentés).
-- `Frontend/.git/`: eredeti Git-előzmények, a nyilvános webgyökéren kívül; a munkakönyvtár a `weboldal/`. A dokumentumok áthelyezése miatt a Git státuszban törlések jelenhetnek meg. A csomag nem tartalmaz új commitot.
-- `Backend/`: Flask alkalmazás, függőségek, környezeti konfiguráció, SQLite adatbázis, kulcs, levél-outbox. A rendszerterv a `Dokumentacio/` mappában található.
-- `Tesztelő/`: tesztprogram, tesztelési jegyzőkönyv és funkcionális specifikáció (közös követelménydokumentum, innen használható a fejlesztők számára is).
+Ez a fejlesztési ág a **Dóra Makeup** időpontfoglaló és adminisztrációs webalkalmazás szerveroldali komponenseit (Python / Flask + SQLite) és a hozzá tartozó műszaki dokumentációt tartalmazza.
 
-## Indítás Windows alatt (PowerShell)
-Az AFP projekt gyökérmappájából:
+---
+
+## Jelenlegi állapot (2026. nov. 29. – 6 commit)
+
+| Fájl / Mappa | Commit | Állapot és szerepkör |
+| :--- | :---: | :--- |
+| `Backend/requirements.txt` | 1. | **Kész:** Szükséges Python függőségek (`Flask>=3.0`, `tzdata`). |
+| `Backend/.env.example` | 1. | **Kész:** Környezeti változók (admin jelszó, SMTP, alkalmazás URL) sablonja. |
+| `Backend/README.md` | 2. | **Kész:** Backend telepítési és helyi indítási útmutató. |
+| `Backend/Dokumentacio/Dora_Makeup_Rendszerterv-v2.docx` | 2. | **Kész:** Naprakész rendszerterv dokumentáció (v2.0). |
+| `Backend/app.py` (1–456. sor) | 3–6. | **Folyamatban:** Flask alapalkalmazás, `.env` betöltő, `HttpOnly` session védelem, SQLite adatbázis séma (`init_db`), szabadidőpont-kalkulátor (`day_slots`) és arculati HTML/SMTP e-mail sablon (`_wrap_html`). |
+
+---
+
+## Következő lépések ezen a branch-en
+
+- `Backend/app.py` kiegészítése a publikus REST API végpontokkal (`/api/config`, `/api/availability`, `/api/bookings`, tokenes lemondás, `.ics` export) és a jelszóval védett admin/GDPR végpontokkal.
+- A `Frontend/weboldal/` alatti adatfájl (`telepulesek.json`), foglalási/lemondási szkriptek (`booking.js`, `lemondas.js`) és admin felület (`admin/`) feltöltése.
+- Pull Request nyitása a `main` ág felé a fejlesztés lezárásakor.
+
+---
+
+## Helyi futtatás (PowerShell)
 
 ```powershell
+Copy-Item Backend\.env.example Backend\.env
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r Backend\requirements.txt
 .\.venv\Scripts\python.exe Backend\app.py
-```
-
-Ha a Windows nem találja az Europe/Budapest időzónát, telepítsd a `tzdata` csomagot is: `.\.venv\Scripts\python.exe -m pip install tzdata`.
-
-Weboldal: http://127.0.0.1:5000/  |  Admin: http://127.0.0.1:5000/admin/
-
-## Teszt
-A gyökérből: `.\.venv\Scripts\python.exe "Tesztelő\teszt.py"`.
-A meglévő tesztprogram ideiglenes adatbázissal fut, az SMTP küldést letiltja és lokális outboxot használ. A teszt kimenete manuális ellenőrzésre szolgál.
-
-## Fontos
-A `.env`, `data/secret.key`, `data/dora.db` és `data/outbox/` eredeti, potenciálisan bizalmas adatokat tartalmaz. Ezek változatlanul megmaradtak a Backendben; a teljes ZIP-et ne publikáld és ne oszd meg jogosulatlanokkal. Megosztáshoz használj tisztított konfigurációt és tesztadatokat. Az eredeti Word-dokumentumok változatlanok, ezért előfordulhat bennük régi útvonal vagy korábbi megvalósítási állapot.
-
-Két bájtra azonos dokumentummásolatot összevontunk: rendszerterv és funkcionális specifikáció. A forrásfájlok megmaradtak; a mappaváltás miatt szükséges hivatkozások és a teszt SMTP beállítása módosultak. A fájlok teljes áthelyezési listája: `Fajl_athelyezes.tsv`.
