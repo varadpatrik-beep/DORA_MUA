@@ -566,7 +566,10 @@ def api_config():
         'cancel_hours': int(st['cancel_hours']),
         'auto_confirm_studio': st['auto_confirm_studio'] == '1',
     })
-
+    
+# AI chatbot: csak a nyilvanos konfiguraciot olvassa.
+from chatbot_routes import register_chatbot
+register_chatbot(app, api_config)
 
 @app.get('/api/availability/month')
 def api_month():
