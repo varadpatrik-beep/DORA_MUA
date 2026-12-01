@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Cinzel:wght@500;700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chatbot.css">
 </head>
 <body>
 <!-- AZ EGÉSZ OLDAL KÜLSŐ TARTÓJA: alap háttérszín, betűtípus és szövegszín. Minden más ezen belül van. -->
@@ -178,5 +179,31 @@
 </div>
 
 <script src="js/script.js"></script>
+<!-- Dóra Makeup AI: nem foglal, csak nyilvános információt ad. -->
+<div id="dm-chat" class="dm-chat" hidden>
+  <button id="dm-chat-open" class="dm-chat-launch" type="button" aria-expanded="false" aria-controls="dm-chat-panel" aria-label="AI asszisztens megnyitása">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M9 10h6M9 13h4"/></svg><span>AI segítség</span>
+  </button>
+  <section id="dm-chat-panel" class="dm-chat-panel" aria-labelledby="dm-chat-title" hidden>
+    <header class="dm-chat-head">
+      <img src="img/logo-dora.png" alt="" width="40" height="40">
+      <div><h2 id="dm-chat-title">Dóra AI asszisztens</h2><p>Virtuális segítség · Dóra Makeup</p></div>
+      <button id="dm-chat-close" type="button" aria-label="Chat bezárása">×</button>
+    </header>
+    <div id="dm-chat-log" class="dm-chat-log" role="log" aria-label="Beszélgetés" aria-live="polite" tabindex="0">
+      <p class="dm-chat-bubble dm-chat-bot">Szia! A Dóra Makeup AI asszisztense vagyok. Kérdezz a sminkekről, árakról vagy az időpontfoglalásról!</p>
+    </div>
+    <p id="dm-chat-status" class="dm-chat-status" role="status" aria-live="polite"></p>
+    <form id="dm-chat-form" class="dm-chat-form">
+      <label class="dm-chat-sr" for="dm-chat-input">Kérdésed</label>
+      <input id="dm-chat-input" type="text" maxlength="500" required autocomplete="off" placeholder="Írd ide a kérdésed…" aria-describedby="dm-chat-privacy">
+      <button id="dm-chat-send" type="submit">Küldés</button>
+    </form>
+    <div class="dm-chat-links"><a href="foglalas.html">Időpontfoglalás →</a><a href="#foglalas" id="dm-chat-contact">Kapcsolat</a></div>
+    <p id="dm-chat-privacy" class="dm-chat-privacy">AI válaszok, tévedhetnek. A kérdéseket az OpenAI feldolgozza; ne írj be személyes vagy egészségügyi adatot.</p>
+  </section>
+</div>
+
+<script src="js/chatbot.js" defer></script>
 </body>
 </html>
