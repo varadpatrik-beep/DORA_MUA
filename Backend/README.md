@@ -1,33 +1,25 @@
 # Dóra Makeup – Backend (`backend` branch)
 
-Ez a fejlesztési ág a **Dóra Makeup** időpontfoglaló és adminisztrációs webalkalmazás szerveroldali komponenseit (Python / Flask + SQLite) és a hozzá tartozó műszaki dokumentációt tartalmazza.
+Ez a fejlesztési ág a **Dóra Makeup** időpontfoglaló és adminisztrációs webalkalmazás teljes szerveroldali rendszerét (Python / Flask + SQLite), az AI chatbot modult, a kliensoldali adat- és adminisztrációs logikát, valamint a műszaki dokumentációt tartalmazza.
 
 ---
 
-## Jelenlegi állapot (2026. nov. 29. – 6 commit)
+## Implementált komponensek (2026. dec. 1. – Kész)
 
-| Fájl / Mappa | Commit | Állapot és szerepkör |
+| Fájl / Mappa | Állapot | Szerepkör és funkciók |
 | :--- | :---: | :--- |
-| `Backend/requirements.txt` | 1. | **Kész:** Szükséges Python függőségek (`Flask>=3.0`, `tzdata`). |
-| `Backend/.env.example` | 1. | **Kész:** Környezeti változók (admin jelszó, SMTP, alkalmazás URL) sablonja. |
-| `Backend/README.md` | 2. | **Kész:** Backend telepítési és helyi indítási útmutató. |
-| `Backend/Dokumentacio/Dora_Makeup_Rendszerterv-v2.docx` | 2. | **Kész:** Naprakész rendszerterv dokumentáció (v2.0). |
-| `Backend/app.py` (1–456. sor) | 3–6. | **Folyamatban:** Flask alapalkalmazás, `.env` betöltő, `HttpOnly` session védelem, SQLite adatbázis séma (`init_db`), szabadidőpont-kalkulátor (`day_slots`) és arculati HTML/SMTP e-mail sablon (`_wrap_html`). |
+| `Backend/requirements.txt`, `Backend/.env.example` | **Kész** | Szükséges Python függőségek (`Flask>=3.0`, `tzdata`) és környezeti változók sablonja. |
+| `Backend/README.md`, `Backend/Dokumentacio/Dora_Makeup_Rendszerterv-v2.docx` | **Kész** | Backend telepítési útmutató és naprakész rendszerterv dokumentáció (v2.0). |
+| `Backend/app.py` | **Kész** | Flask alkalmazás, `.env` betöltő, `HttpOnly` session védelem, SQLite adatbázis séma (`init_db`), szabadidőpont-kalkulátor (`day_slots`), arculati HTML/SMTP e-mail sablon (`_wrap_html`), rate limiting, publikus foglalási/lemondási/ICS végpontok, teljes admin/GDPR API és az AI chatbot bekötése. |
+| `Backend/chatbot_routes.py`, `chatbot_knowledge.py`, `chatbot_ai.py` | **Kész** | Nyilvános üzleti tudásbázis, rendszerprompt, OpenAI Responses API válaszgeneráló kliens és `/api/chatbot` végpont. |
+| `Frontend/weboldal/data/telepulesek.json` | **Kész** | Magyar település- és irányítószám-adatbázis a kiszállási díj számításához. |
+| `Frontend/weboldal/js/script.js`, `booking.js`, `lemondas.js`, `chatbot.js` | **Kész** | Főoldali interakciók, foglalási varázsló (településkereső, naptár, idősávok), token alapú online lemondás és az AI chatbot kliensoldali chatpanelje. |
+| `Frontend/weboldal/admin/` (`index.html`, `admin.css`, `admin.js`) | **Kész** | Teljes körű adminisztrációs felület (belépés, foglaláskezelés, CSV export, szolgáltatások, nyitvatartás, szabadnapok és GDPR műveletek). |
 
 ---
 
-## Következő lépések ezen a branch-en
+## Helyi futtatás Windows alatt (PowerShell)
 
-- `Backend/app.py` kiegészítése a publikus REST API végpontokkal (`/api/config`, `/api/availability`, `/api/bookings`, tokenes lemondás, `.ics` export) és a jelszóval védett admin/GDPR végpontokkal.
-- A `Frontend/weboldal/` alatti adatfájl (`telepulesek.json`), foglalási/lemondási szkriptek (`booking.js`, `lemondas.js`) és admin felület (`admin/`) feltöltése.
-- Pull Request nyitása a `main` ág felé a fejlesztés lezárásakor.
-
----
-
-## Helyi futtatás (PowerShell)
-
-```powershell
-Copy-Item Backend\.env.example Backend\.env
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r Backend\requirements.txt
-.\.venv\Scripts\python.exe Backend\app.py
+1. **Környezeti változók beállítása:**
+   ```powershell
+   Copy-Item Backend\.env.example Backend\.env
