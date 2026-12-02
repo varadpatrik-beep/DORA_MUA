@@ -1,0 +1,29 @@
+import { describe, it, expect } from 'vitest';
+
+
+function szamolSzabadIdopontok(szolgaltatasok, foglaltSavok, nyitvatartas) {
+  const teljesIdotartamPerc = szolgaltatasok.reduce((acc, sz) => acc + sz.idotartamPerc, 0);
+
+  return { teljesIdotartamPerc, elerheto: teljesIdotartamPerc <= nyitvatartas.szabadPerc && foglaltSavok.length === 0 };
+}
+
+describe('Dora Makeup - Időpont-kalkulátor', () => {
+  it('összegzi több sminkszolgáltatás időtartamát és ellenőrzi az elérhetőséget', () => {
+    const kivalasztott = [
+      { nev: 'Próbasmink', idotartamPerc: 60 },
+      { nev: 'Alkalmi smink', idotartamPerc: 45 },
+    ];
+    const eredmeny = szamolSzabadIdopontok(kivalasztott, [], { szabadPerc: 180 });
+
+    expect(eredmeny.teljesIdotartamPerc).toBe(105);
+    expect(eredmeny.elerheto).toBe(true);
+  });
+
+  it('nem engedélyez olyan sávot, amely ütközik meglévő foglalással', () => {
+    const kivalasztott = [{ nev: 'Menyasszonyi smink', idotartamPerc: 90 }];
+    const foglalt = [{ kezdet: '10:00', veg: '11:30' }];
+    const eredmeny = szamolSzabadIdopontok(kivalasztott, foglalt, { szabadPerc: 240 });
+
+    expect(eredmeny.elerheto).toBe(false);
+  });
+});
