@@ -1,0 +1,34 @@
+import { describe, it, expect } from 'vitest';
+
+function validalLemondoTokent(tokenRekord, most) {
+  if (!tokenRekord) {
+    return { ervenyes: false, ok: 'ISMERETLEN_TOKEN' };
+  }
+  if (tokenRekord.felhasznalva) {
+    return { ervenyes: false, ok: 'MAR_FELHASZNALVA' };
+  }
+  if (most > tokenRekord.lejaratIdopont) {
+    return { ervenyes: false, ok: 'LEJART_TOKEN' };
+  }
+  return { ervenyes: true, ok: 'OK' };
+}
+
+describe('Dora Makeup - Lemondó tokenek ellenőrzése', () => {
+  it('elutasítja a már felhasznált lemondó linket', () => {
+    const res = validalLemondoTokent(
+      { felhasznalva: true, lejaratIdopont: Date.now() + 3600_000 },
+      Date.now()
+    );
+    expect(res.ervenyes).toBe(false);
+    expect(res.ok).toBe('MAR_FELHASZNALVA');
+  });
+
+  it('elutasítja a lejárt lemondó linket', () => {
+    const res = validalLemondoTokent(
+      { felhasznalva: false, lejaratIdopont: Date.now() - 1000 },
+      Date.now()
+    );
+    expect(res.ervenyes).toBe(false);
+    expect(res.ok).toBe('LEJART_TOKEN');
+  });
+});
