@@ -92,7 +92,7 @@
     <div class="field"><label for="email">E-mail cím * <span class="hint">(ide küldjük a visszaigazolást)</span></label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
     <div class="field"><label for="note">Megjegyzés <span class="hint">(pl. alkalom, elképzelés, allergia)</span></label><textarea id="note" maxlength="500"></textarea></div>
     <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="check"><input type="checkbox" id="consent"><span>Elolvastam és elfogadom az <a href="aszf.html" target="_blank">ÁSZF</a>-et, és hozzájárulok az adataim kezeléséhez az <a href="adatkezeles.html" target="_blank">adatkezelési tájékoztató</a> szerint. *</span></label>
+    <label class="check"><input type="checkbox" id="consent"><span>Elolvastam és elfogadom az <a href="aszf.html" target="_blank" rel="noopener noreferrer">ÁSZF</a>-et, és hozzájárulok az adataim kezeléséhez az <a href="adatkezeles.html" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztató</a> szerint. *</span></label>
     <div id="formErr" class="msg err" hidden></div>
     <button type="button" class="btn" id="submit">Foglalás elküldése</button>
   </section>
@@ -110,7 +110,7 @@
   </section>
 </main>
 
-<footer class="foot"><a href="aszf.html">ÁSZF</a><a href="adatkezeles.html">Adatkezelés</a><a href="index.html">Főoldal</a></footer>
+<footer class="foot"><nav aria-label="Lábléc navigáció"><a href="index.html">Főoldal</a><a href="foglalas.html" aria-current="page">Időpontfoglalás</a><a href="aszf.html">ÁSZF</a><a href="adatkezeles.html">Adatkezelés</a></nav></footer>
 
 <script src="js/booking.js"></script>
 </body>
