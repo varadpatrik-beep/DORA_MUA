@@ -1,0 +1,12 @@
+const slotsRes = await request.get('/api/availability?date=2026-12-10');
+    expect(slotsRes.status()).toBe(200);
+  });
+
+  test('admin felületen foglalások szűrése és üres találati lista kezelése', async ({ page }) => {
+    await page.goto('/admin');
+    const searchInput = page.getByPlaceholder(/keresés/i);
+
+    if (await searchInput.isVisible()) {
+      await searchInput.fill('NemLetezoVendegNev98765');
+      await expect(page.getByText(/nincs találat/i)).toBeVisible();
+    }
