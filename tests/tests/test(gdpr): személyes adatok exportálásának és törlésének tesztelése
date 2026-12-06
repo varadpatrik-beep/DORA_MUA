@@ -1,0 +1,4 @@
+const deleteRes = await request.delete('/api/admin/gdpr/delete?email=teszt@example.com', {
+      headers: authHeaders,
+    });
+    expect([200, 204]).toContain(deleteRes.status());

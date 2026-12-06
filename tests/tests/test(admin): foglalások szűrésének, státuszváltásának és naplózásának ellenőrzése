@@ -1,0 +1,12 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Dora Makeup - Admin műveletek és GDPR', () => {
+  test('GDPR adatexport és törlés utáni naptár-konzisztencia', async ({ request }) => {
+    const authHeaders = { Authorization: 'Bearer test-admin-token' };
+
+    const exportRes = await request.get('/api/admin/gdpr/export?email=teszt@example.com', {
+      headers: authHeaders,
+    });
+    expect(exportRes.status()).toBe(200);
+    const exportedData = await exportRes.json();
+    expect(exportedData).toHaveProperty('bookings');
