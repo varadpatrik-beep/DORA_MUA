@@ -30,7 +30,7 @@ a:hover{opacity:.8}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -18px}}
 /* Futó sáv: a szöveg balra úszik. A tartalom kétszer szerepel, ezért -50%-nál észrevétlenül kezdődik elölről. */
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* Pulzálás: a Notino foglalás gomb körül finom gyűrű nő ki. */
+/* Pulzálás: a foglalás gomb körül finom gyűrű nő ki. */
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(142,90,85,.45)}50%{box-shadow:0 0 0 14px rgba(142,90,85,0)}}
 /* .fl = lebegő elem, .tick = futó sáv, .pulse = pulzáló gomb */
 .fl{animation:floaty 5s ease-in-out infinite}
@@ -1316,3 +1316,27 @@ a:hover{opacity:.8}
   .munkak-div-4{flex-basis:calc(50% - 6px)}
   .szolgaltatasok-div-6,.szolgaltatasok-div-18{padding:18px}
 }
+
+/* 20. commit – végső keskeny képernyős és mozgáscsökkentési szabályok */
+.lablec-link{overflow-wrap:anywhere;text-underline-offset:3px}
+@media (max-width:480px){
+  .fooldal-div-3{flex-wrap:wrap;max-width:100%}
+  .szolgaltatasok-div-5,.foglalas-div-3,.velemenyek-div-5,.kepzettseg-div-2{grid-template-columns:minmax(0,1fr)}
+  .szolgaltatasok-div-5 > *, .foglalas-div-3 > *{min-width:0;overflow-wrap:anywhere}
+  .lablec-div-1{overflow-wrap:anywhere;padding-bottom:86px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv,.fl,.tick,.pulse{animation:none!important;opacity:1;transform:none;translate:none}
+  .tile,.chip,.card{transition:none}
+}
+
+/* Projektzárás – látható billentyűzetfókusz; az arculati színeket megtartjuk. */
+.nav-menu a:focus-visible, .nav-toggle:focus-visible, .fooldal-div-3 a:focus-visible,
+.foglalas-div-1 a:focus-visible, .lablec-link:focus-visible, .totop:focus-visible{
+  outline:3px solid currentColor;outline-offset:4px;
+}
+/* Az érintőképernyős felületen ne maradjon beragadva az egér rámutatási effektusa. */
+@media (hover:none){.tile:hover,.card:hover,.chip:hover{scale:1}}
+/* Apró kijelzőn is maradjon hely a hosszú kapcsolati hivatkozásoknak. */
+.foglalas-div-6 a{overflow-wrap:anywhere}
