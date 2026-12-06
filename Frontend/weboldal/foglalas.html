@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Időpontfoglalás – Dóra Makeup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Cinzel:wght@500;700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Felső sáv: logó és visszalépés a főoldalra -->
+<header class="bar"><div class="bar-in">
+  <a class="logo" href="index.html"><b>DORA</b><small>MAKEUP</small></a>
+  <a class="back" href="index.html">← Vissza a főoldalra</a>
+</div></header>
+
+<main class="wrap">
+  <div class="script">Időpontfoglalás</div>
+  <h1>Foglalj időpontot néhány kattintással</h1>
+  <p class="lead">Válaszd ki a szolgáltatást, a helyszínt és a számodra megfelelő időpontot. A foglalásról e-mailt küldünk.</p>
+
+  <!-- Ha a szerver nem érhető el (pl. a fájlt közvetlenül nyitották meg), ez az üzenet jelenik meg -->
+  <div id="offline" class="msg err" hidden>A foglalórendszer jelenleg nem érhető el. Kérjük, hívj minket telefonon: <b id="offPhone">+36 20 558 7019</b>.</div>
+
+  <!-- 1. lépés: szolgáltatás -->
+  <section class="step" id="s1">
+    <h2><span>1</span> Válaszd ki a szolgáltatást</h2>
+    <div id="services"></div>
+    <p class="hint">A <b>Smink &amp; fotózás</b> csomagokra (Dóra × Laura Konya Photography) egyeztetéssel lehet időpontot kérni: <a href="index.html#fotozas">részletek a főoldalon</a>.</p>
+  </section>
+
+  <!-- 2. lépés: helyszín -->
+  <section class="step locked" id="s2">
+    <h2><span>2</span> Hol szeretnéd?</h2>
+    <div class="loc-grid">
+      <button type="button" class="choice" data-loc="studio"><b>Stúdióban</b><span class="meta" id="studioAddr">3346 Bélapátfalva, Hársas utca 2.</span></button>
+      <button type="button" class="choice" data-loc="house"><b>Házhoz megyek</b><span class="meta">Hozzád megyek a megadott címre. Kiszállási díj fizetendő.</span></button>
+    </div>
+    <div id="houseBox" hidden style="margin-top:18px">
+      <div class="row">
+        <div class="field">
+          <label for="zip">Irányítószám</label>
+          <input id="zip" maxlength="4" inputmode="numeric" placeholder="pl. 3300" autocomplete="postal-code">
+        </div>
+        <div class="field">
+          <label for="city">Település</label>
+          <input id="city" list="cityList" maxlength="100" placeholder="Település neve" autocomplete="address-level2">
+          <datalist id="cityList"></datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label for="address">Utca, házszám (teljes kiszállási cím)</label>
+        <input id="address" maxlength="200" placeholder="pl. Kossuth Lajos utca 12." autocomplete="street-address">
+      </div>
+      <p class="hint" id="geoInfo" hidden></p>
+      <div class="msg info">Kiszállási díj: <b>Budapest 20.000 Ft</b>, <b>Eger 4.000 Ft</b>, egyéb települések <b>150 Ft/km</b> (a pontos összeget visszaigazoláskor egyeztetjük). A parkolás díja a vendéget terheli. Házhoz menős foglalást Dóri jóváhagyása után tekintünk véglegesnek.</div>
+    </div>
+  </section>
+
+  <!-- 3. lépés: dátum és időpont -->
+  <section class="step locked" id="s3">
+    <h2><span>3</span> Válassz időpontot</h2>
+    <div class="cal-wrap">
+      <div>
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="prev" aria-label="Előző hónap">‹</button>
+          <b id="monthName"></b>
+          <button type="button" class="cal-nav" id="next" aria-label="Következő hónap">›</button>
+        </div>
+        <div class="cal" id="cal"></div>
+        <p class="hint" style="margin-top:10px">A rózsaszínnel jelölt napokon van szabad időpont.</p>
+      </div>
+      <div>
+        <h3 id="dayTitle" style="font-size:18px;margin:0 0 12px">Válassz egy napot a naptárból</h3>
+        <div class="slots" id="slots"></div>
+        <p class="hint" id="slotHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. lépés: adatok és megerősítés -->
+  <section class="step locked" id="s4">
+    <h2><span>4</span> Add meg az adataidat</h2>
+    <div class="summary" id="summary"></div>
+    <div class="row">
+      <div class="field"><label for="name">Név *</label><input id="name" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="phone">Telefonszám *</label><input id="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+36 20 123 4567"></div>
+    </div>
+    <div class="field"><label for="email">E-mail cím * <span class="hint">(ide küldjük a visszaigazolást)</span></label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
+    <div class="field"><label for="note">Megjegyzés <span class="hint">(pl. alkalom, elképzelés, allergia)</span></label><textarea id="note" maxlength="500"></textarea></div>
+    <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="check"><input type="checkbox" id="consent"><span>Elolvastam és elfogadom az <a href="aszf.html" target="_blank" rel="noopener noreferrer">ÁSZF</a>-et, és hozzájárulok az adataim kezeléséhez az <a href="adatkezeles.html" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztató</a> szerint. *</span></label>
+    <div id="formErr" class="msg err" hidden></div>
+    <button type="button" class="btn" id="submit">Foglalás elküldése</button>
+  </section>
+
+  <!-- Sikeres foglalás -->
+  <section class="done" id="done" hidden>
+    <div class="tick" id="doneTick">✓</div>
+    <h2 id="doneTitle" style="margin:0 0 10px"></h2>
+    <p id="doneText"></p>
+    <div class="summary" id="doneSummary" style="text-align:left;max-width:460px;margin:20px auto 0"></div>
+    <div class="actions">
+      <a class="btn" id="icsLink" href="#">Hozzáadás a naptárhoz</a>
+      <a class="btn ghost" id="manageLink" href="#">Foglalás megtekintése / lemondása</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><nav aria-label="Lábléc navigáció"><a href="index.html">Főoldal</a><a href="foglalas.html" aria-current="page">Időpontfoglalás</a><a href="aszf.html">ÁSZF</a><a href="adatkezeles.html">Adatkezelés</a></nav></footer>
+
+<script src="js/booking.js"></script>
+</body>
+</html>

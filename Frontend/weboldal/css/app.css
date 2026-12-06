@@ -1,0 +1,128 @@
+/* ==========================================================
+   Közös stílus az aloldalakhoz: foglalás, lemondás, ÁSZF, adatkezelés, admin.
+   (A főoldal stílusa a style.css-ben van.)
+   ========================================================== */
+:root{
+  --accent:#8E5A55;          /* fő rózsás-barna szín */
+  --bg:#F3EAE4;              /* oldal háttér */
+  --card:#FFFFFF;
+  --ink:#1A1514;             /* szöveg */
+  --rose:#DDB9AE;            /* halvány rózsaszín */
+  --line:#E3CEC2;
+  --ok:#2E7D32;
+  --warn:#B26A00;
+  --bad:#B3261E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jost',Arial,sans-serif;font-size:17px;line-height:1.6;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:'Cinzel',Georgia,serif;line-height:1.2;overflow-wrap:break-word}
+
+/* ----- Felső sáv (logó + visszalépés) ----- */
+.bar{background:var(--ink);color:#F3EAE4}
+.bar-in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{text-decoration:none;line-height:1;display:inline-block}
+.logo b{display:block;font-family:'Bodoni Moda',Georgia,serif;font-size:32px;letter-spacing:.02em}
+.logo small{display:block;text-align:center;font-family:'Bodoni Moda',Georgia,serif;font-size:10px;letter-spacing:.6em;text-indent:.6em;color:#C99A96;margin-top:3px}
+.bar a.back{text-decoration:none;font-weight:500}
+.bar a.back:hover{opacity:.8}
+
+/* ----- Tartalom ----- */
+.wrap{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+.wrap.narrow{max-width:780px}
+h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}
+.lead{margin:0 0 32px;max-width:680px}
+.script{font-family:'Great Vibes',cursive;font-size:36px;color:var(--accent);line-height:1}
+
+/* ----- Gombok, mezők ----- */
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 17px 'Jost',Arial,sans-serif;padding:14px 30px;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{opacity:.9}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.small{padding:7px 16px;font-size:15px}
+.btn.bad{background:var(--bad)}
+.btn.ok{background:var(--ok)}
+label{display:block;font-weight:600;margin:0 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+.field{margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.hint{font-size:15px;color:#5b4a46}
+.msg{padding:14px 18px;border-radius:14px;margin:16px 0;font-weight:500}
+.msg.err{background:#FBE4E2;color:var(--bad)}
+.msg.okmsg{background:#E3F2E4;color:var(--ok)}
+.msg.info{background:#FFF3DC;color:#7a4b00}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}    /* rejtett csapda-mező robotok ellen */
+[hidden]{display:none!important}
+
+/* ----- Foglalás: lépések ----- */
+.step{background:var(--card);border-radius:28px;padding:28px;margin-bottom:22px;box-shadow:0 8px 24px rgba(122,74,70,.08)}
+.step.locked{opacity:.45;pointer-events:none}
+.step h2{font-size:22px;margin:0 0 18px;display:flex;align-items:center;gap:12px}
+.step h2 span{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;flex:none}
+.group-title{font-family:'Great Vibes',cursive;font-size:32px;color:var(--accent);margin:12px 0 8px;line-height:1}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:8px}
+.choice{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:#fff;border-radius:20px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,box-shadow .2s}
+.choice:hover{border-color:var(--rose)}
+.choice.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(142,90,85,.18)}
+.choice b{font-family:'Cinzel',Georgia,serif;font-size:17px;margin-bottom:4px}
+.choice .meta{font-size:15px;color:#5b4a46}
+.choice .price{margin-top:8px;color:var(--accent);font-weight:600;font-size:18px}
+.loc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+
+/* ----- Naptár ----- */
+.cal-wrap{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:28px;align-items:start}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font-family:'Cinzel',Georgia,serif;font-size:18px;text-transform:capitalize}
+.cal-nav{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dow{font-size:13px;font-weight:600;color:#7a6560;padding:4px 0}
+.cal button,.cal span.blank{aspect-ratio:1;border-radius:12px;border:0;font:inherit;background:transparent}
+.cal button{cursor:pointer;color:#b9a8a2}
+.cal button.ok{background:#F6E6E0;color:var(--ink);font-weight:600}
+.cal button.ok:hover{background:var(--rose)}
+.cal button.sel{background:var(--accent);color:#fff}
+.cal button:disabled{cursor:default}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.slot{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 0;font:600 16px 'Jost',Arial,sans-serif;cursor:pointer}
+.slot:hover{border-color:var(--rose)}
+.slot.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.summary{background:#F6EEE9;border-radius:18px;padding:16px 20px;margin:0 0 20px}
+.summary p{margin:2px 0}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin-bottom:18px}
+.check input{width:22px;height:22px;margin-top:3px;flex:none}
+.done{background:#fff;border-radius:28px;padding:36px;text-align:center;box-shadow:0 8px 24px rgba(122,74,70,.08)}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.done .tick.wait{background:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+
+/* ----- ÁSZF / adatkezelés ----- */
+.legal h2{font-size:20px;margin:28px 0 8px}
+.legal p,.legal li{margin:6px 0}
+.testbox{background:#FFF3DC;border:2px dashed var(--warn);border-radius:16px;padding:14px 18px;margin:0 0 24px;color:#7a4b00;font-weight:500}
+
+/* ----- Lábléc ----- */
+.foot{text-align:center;padding:24px;font-size:15px;color:#5b4a46}
+.foot a{margin:0 10px}
+
+@media (max-width:760px){
+  .wrap{padding:28px 16px 60px}
+  .step{padding:20px 16px;border-radius:22px}
+  .cal-wrap{grid-template-columns:1fr}
+  .logo b{font-size:28px}
+}
+
+/* Foglalas megtekintese, lemondasi visszajelzesek es naptarexport */
+#box .summary{border:1px solid var(--line);overflow-wrap:anywhere}
+#box .msg{border-left:4px solid currentColor;overflow-wrap:anywhere}
+#box .summary p:last-child b{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff;color:var(--ink)}
+#box .btn.bad{min-height:44px}
+#icsLink{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#icsLink::before{content:"";display:inline-block;width:16px;height:15px;border:2px solid currentColor;border-radius:3px;box-shadow:inset 0 3px 0 currentColor;flex:none}
+@media (max-width:480px){
+  #box .btn,.done .actions .btn{width:100%;white-space:normal}
+  #box .summary{padding:14px}
+}
