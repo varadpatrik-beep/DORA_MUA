@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Dóra Makeup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Cinzel:wght@500;700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- BEJELENTKEZÉS -->
+<main id="login" class="wrap narrow" hidden>
+  <div class="script">Admin</div>
+  <h1>Bejelentkezés</h1>
+  <div class="step">
+    <div class="field"><label for="un">Felhasználónév</label><input id="un" autocomplete="username"></div>
+    <div class="field"><label for="pw">Jelszó</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <div id="loginErr" class="msg err" hidden></div>
+    <button class="btn" id="loginBtn" type="button">Belépés</button>
+  </div>
+</main>
+
+<!-- ADMIN FELÜLET (bejelentkezés után) -->
+<div id="app" hidden>
+  <header class="bar"><div class="bar-in">
+    <a class="logo" href="/"><b>DORA</b><small>ADMIN</small></a>
+    <div><a class="back" href="/" style="margin-right:16px">Weboldal</a><button class="btn small ghost" id="logout" type="button" style="color:#F3EAE4;border-color:#F3EAE4">Kilépés</button></div>
+  </div></header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="wrap">
+    <div id="warn"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>

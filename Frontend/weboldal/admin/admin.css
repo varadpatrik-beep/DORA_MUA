@@ -1,0 +1,57 @@
+/* Admin felület kiegészítő stílusai (az alap: /css/app.css) */
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+.tabs button{border:0;background:transparent;font:600 16px 'Jost',Arial,sans-serif;padding:14px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;color:#5b4a46}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs .badge{display:inline-block;background:var(--warn);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;margin-left:6px}
+.bar-in,.wrap{max-width:1250px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.filters .field{margin:0;min-width:150px}
+.tablewrap{overflow-x:auto;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(122,74,70,.08)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:'Cinzel',Georgia,serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#7a6560;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr.clickable-row{cursor:pointer;transition:background .15s ease}
+tbody tr.clickable-row:hover{background:#FCF7F4}
+.st{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.st.pending{background:#FFF3DC;color:#7a4b00}
+.st.confirmed{background:#E3F2E4;color:var(--ok)}
+.st.cancelled,.st.no_show{background:#FBE4E2;color:var(--bad)}
+.st.done{background:#ECE6E3;color:#5b4a46}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.card{background:#fff;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px rgba(122,74,70,.08)}
+.card h2{font-size:20px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.svc .wide{grid-column:1/-1}
+.inline{display:flex;align-items:center;gap:8px;font-weight:400}
+.inline input{width:auto}
+.hrow{display:grid;grid-template-columns:130px 110px 1fr 1fr;gap:12px;align-items:center;margin-bottom:10px}
+pre{background:#F6EEE9;border-radius:14px;padding:14px;overflow:auto;font-size:13px;max-height:320px}
+.muted{color:#7a6560}
+.fee-tag{display:inline-block;margin-top:4px;font-size:12px;color:#7a4b00;background:#FFF3DC;padding:2px 8px;border-radius:999px;font-weight:600}
+
+/* Foglalás részletes nézet (modális ablak) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(32,20,18,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:120}
+.modal-backdrop[hidden]{display:none}
+.modal-card{background:#fff;border-radius:24px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.modal-head h2{margin:4px 0 0;font-size:24px}
+.modal-close{border:1px solid var(--line);background:#FAF5F2;color:#3b2c29;border-radius:999px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.modal-close:hover{background:#F0E4DD}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:18px}
+.kv-item{background:#FCFAF8;border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.kv-item .k{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#7a6560;margin-bottom:4px}
+.kv-item .v{font-size:15px;font-weight:500;color:#2b1f1d;word-break:break-word}
+.kv-item.full{grid-column:1/-1}
+.cost-box{background:#FAF5F2;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:18px}
+.cost-box h3{margin:0 0 10px;font-size:17px}
+.cost-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+.cost-line.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:700;font-size:18px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+
+@media (max-width:640px){
+  .hrow{grid-template-columns:1fr 1fr}.hrow>:first-child{grid-column:1/-1}
+  .kv-grid,.calc-grid{grid-template-columns:1fr}
+}
